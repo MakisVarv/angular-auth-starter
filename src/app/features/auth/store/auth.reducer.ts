@@ -10,6 +10,7 @@ import {
   restoreSessionFailed,
   restoreSessionRequested,
   restoreSessionSucceeded,
+  sessionExpired,
 } from './auth.actions';
 
 export const authReducer = createReducer(
@@ -60,5 +61,11 @@ export const authReducer = createReducer(
   on(restoreSessionRequested, (state) => ({
     ...state,
     status: 'checking',
+  })),
+
+  on(sessionExpired, (state) => ({
+    ...state,
+    user: null,
+    status: 'unauthenticated',
   })),
 );

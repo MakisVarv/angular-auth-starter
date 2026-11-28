@@ -37,6 +37,17 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         error.status === 401 &&
         error.error?.code === 'access_token_expired'
       ) {
+        const currentToken = tokenService.getToken();
+
+        if (currentToken && currentToken !== token) {
+          const retryReq = req.clone({
+            setHeaders: {
+              Authorization: `Bearer ${currentToken}`,
+            },
+          });
+
+          return next(retryReq);
+        }
         return tokenRefresh.refreshAccessToken().pipe(
           switchMap((response) => {
             if (response === null) {
