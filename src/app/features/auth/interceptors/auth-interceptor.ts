@@ -4,11 +4,18 @@ import { inject } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { TokenRefresh } from '../services/token-refresh';
+import { Store } from '@ngrx/store';
+import { sessionExpired } from '../store/auth.actions';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenService = inject(Token);
   const token = tokenService.getToken();
   const tokenRefresh = inject(TokenRefresh);
+  const store = inject(Store);
+  function clearSession() {
+    tokenService.clearToken();
+    store.dispatch(sessionExpired());
+  }
 
   if (!req.url.startsWith(`${environment.apiUrl}/`)) {
     return next(req);
@@ -49,8 +56,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           return next(retryReq);
         }
         return tokenRefresh.refreshAccessToken().pipe(
+          catchError((refreshError: unknown) => {
+            if (refreshError instanceof HttpErrorResponse && refreshError.status === 401) {
+              clearSession();
+            }
+            return throwError(() => refreshError);
+          }),
           switchMap((response) => {
             if (response === null) {
+              clearSession();
               return throwError(() => error);
             } else {
               const newToken = response.access_token;
@@ -65,7 +79,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           }),
         );
       }
-
       return throwError(() => error);
     }),
   );
