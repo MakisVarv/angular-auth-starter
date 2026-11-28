@@ -13,6 +13,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenRefresh = inject(TokenRefresh);
   const store = inject(Store);
   function clearSession() {
+    if (tokenService.getToken() === null) {
+      return;
+    }
     tokenService.clearToken();
     store.dispatch(sessionExpired());
   }
@@ -45,7 +48,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         error.error?.code === 'access_token_expired'
       ) {
         const currentToken = tokenService.getToken();
-
+        if (currentToken === null) {
+          return throwError(() => error);
+        }
         if (currentToken && currentToken !== token) {
           const retryReq = req.clone({
             setHeaders: {
