@@ -6,16 +6,21 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { TokenRefresh } from '../services/token-refresh';
 import { Store } from '@ngrx/store';
 import { sessionExpired } from '../store/auth.actions';
+import { selectIsLoggingOut } from '../store/auth.selectors';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenService = inject(Token);
   const token = tokenService.getToken();
   const tokenRefresh = inject(TokenRefresh);
   const store = inject(Store);
+
+  const isLoggingOut = store.selectSignal(selectIsLoggingOut);
+
   function clearSession() {
     if (tokenService.getToken() === null) {
       return;
     }
+
     tokenService.clearToken();
     store.dispatch(sessionExpired());
   }
@@ -23,9 +28,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(`${environment.apiUrl}/`)) {
     return next(req);
   }
-  if (req.url === `${environment.apiUrl}/auth/refresh`) {
+
+  if (
+    req.url === `${environment.apiUrl}/auth/refresh` ||
+    req.url === `${environment.apiUrl}/auth/logout`
+  ) {
     return next(req);
   }
+
   if (req.headers.has('Authorization')) {
     return next(req);
   }
@@ -47,10 +57,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         error.status === 401 &&
         error.error?.code === 'access_token_expired'
       ) {
+        if (isLoggingOut()) {
+          return throwError(() => error);
+        }
+
         const currentToken = tokenService.getToken();
+
         if (currentToken === null) {
           return throwError(() => error);
         }
+
         if (currentToken !== token) {
           const retryReq = req.clone({
             setHeaders: {
@@ -60,11 +76,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
           return next(retryReq);
         }
+
         return tokenRefresh.refreshAccessToken().pipe(
           catchError((refreshError: unknown) => {
             if (refreshError instanceof HttpErrorResponse && refreshError.status === 401) {
               clearSession();
             }
+
             return throwError(() => refreshError);
           }),
           switchMap((response) => {
@@ -74,16 +92,19 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             } else {
               const newToken = response.access_token;
               tokenService.setToken(newToken);
+
               const retryReq = req.clone({
                 setHeaders: {
                   Authorization: `Bearer ${newToken}`,
                 },
               });
+
               return next(retryReq);
             }
           }),
         );
       }
+
       return throwError(() => error);
     }),
   );
