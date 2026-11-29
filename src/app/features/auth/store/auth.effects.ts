@@ -117,14 +117,23 @@ export const restoreSessionEffect = createEffect(
 );
 
 export const logoutEffect = createEffect(
-  (actions$ = inject(Actions), tokenService = inject(Token), authService = inject(Auth)) =>
+  (
+    actions$ = inject(Actions),
+    tokenService = inject(Token),
+    tokenRefresh = inject(TokenRefresh),
+    authService = inject(Auth),
+  ) =>
     actions$.pipe(
       ofType(logoutRequested),
       exhaustMap(() =>
-        authService.logout().pipe(
-          tap(() => tokenService.clearToken()),
-          map(() => logoutSucceeded()),
-          catchError(() => of(logoutFailed())),
+        tokenRefresh.waitForActiveRefresh().pipe(
+          switchMap(() =>
+            authService.logout().pipe(
+              tap(() => tokenService.clearToken()),
+              map(() => logoutSucceeded()),
+              catchError(() => of(logoutFailed())),
+            ),
+          ),
         ),
       ),
     ),
