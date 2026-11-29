@@ -9,16 +9,17 @@ import { ChangePassword } from './features/auth/pages/change-password/change-pas
 import { LogoutAll } from './features/auth/pages/logout-all/logout-all';
 import { ResetPassword } from './features/auth/pages/reset-password/reset-password';
 import { ForgotPassword } from './features/auth/pages/forgot-password/forgot-password';
+import { authGuard } from './features/auth/guards/auth-guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
-  { path: 'profile', component: Profile },
-  { path: 'change-email', component: ChangeEmail },
-  { path: 'change-password', component: ChangePassword },
+  { path: 'profile', component: Profile, canActivate: [authGuard] },
+  { path: 'change-email', component: ChangeEmail, canActivate: [authGuard] },
+  { path: 'change-password', component: ChangePassword, canActivate: [authGuard] },
   { path: 'forgot-password', component: ForgotPassword },
   { path: 'reset-password', component: ResetPassword },
-  { path: 'logout-all', component: LogoutAll },
+  { path: 'logout-all', component: LogoutAll, canActivate: [authGuard] },
   { path: '**', component: NotFound },
 ];
