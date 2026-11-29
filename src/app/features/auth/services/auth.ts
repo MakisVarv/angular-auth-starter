@@ -20,16 +20,12 @@ export class Auth {
   }
   logout(): Observable<void> {
     const csrfToken = getCookie('csrf_refresh_token');
-    if (csrfToken == null) {
-      return of(void 0);
-    }
+    const headers: Record<string, string> = csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {};
     return this.http.post<void>(
       `${this.authUrl}/logout`,
       {},
       {
-        headers: {
-          'X-CSRF-TOKEN': csrfToken,
-        },
+        headers: headers,
         withCredentials: true,
       },
     );
