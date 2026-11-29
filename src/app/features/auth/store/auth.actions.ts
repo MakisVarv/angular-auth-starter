@@ -20,4 +20,7 @@ export const restoreSessionSucceeded = createAction(
 );
 export const restoreSessionRequested = createAction('[Auth] Restore Session Requested');
 export const restoreSessionFailed = createAction('[Auth] Restore Session Failed');
+export const logoutSucceeded = createAction('[Auth] Logout Succeeded');
+export const logoutRequested = createAction('[Auth] Logout Requested');
+export const logoutFailed = createAction('[Auth] Logout Failed');
 export const sessionExpired = createAction('[Auth] Session Expired');

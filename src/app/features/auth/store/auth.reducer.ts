@@ -4,6 +4,9 @@ import {
   loginFailed,
   loginRequested,
   loginSucceeded,
+  logoutFailed,
+  logoutRequested,
+  logoutSucceeded,
   registerFailed,
   registerRequested,
   registerSucceeded,
@@ -61,6 +64,22 @@ export const authReducer = createReducer(
   on(restoreSessionRequested, (state) => ({
     ...state,
     status: 'checking',
+  })),
+  on(logoutSucceeded, (state) => ({
+    ...state,
+    user: null,
+    isLoggingOut: false,
+    status: 'unauthenticated',
+  })),
+
+  on(logoutFailed, (state) => ({
+    ...state,
+    isLoggingOut: false,
+  })),
+
+  on(logoutRequested, (state) => ({
+    ...state,
+    isLoggingOut: true,
   })),
 
   on(sessionExpired, (state) => ({

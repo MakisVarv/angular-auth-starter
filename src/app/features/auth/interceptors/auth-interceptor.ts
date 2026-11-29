@@ -51,7 +51,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         if (currentToken === null) {
           return throwError(() => error);
         }
-        if (currentToken && currentToken !== token) {
+        if (currentToken !== token) {
           const retryReq = req.clone({
             setHeaders: {
               Authorization: `Bearer ${currentToken}`,

@@ -7,6 +7,7 @@ export interface AuthState {
   status: AuthStatus;
   isLoggingIn: boolean;
   isRegistering: boolean;
+  isLoggingOut: boolean;
   registrationStatus: RegistrationStatus;
 }
 
@@ -15,6 +16,7 @@ export const initialAuthState: AuthState = {
   status: 'checking',
   isLoggingIn: false,
   isRegistering: false,
+  isLoggingOut: false,
   registrationStatus: 'idle',
 };
 export type RegistrationStatus = 'idle' | 'success' | 'error';
