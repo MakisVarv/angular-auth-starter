@@ -8,6 +8,9 @@ import {
   loginFailed,
   loginRequested,
   loginSucceeded,
+  logoutFailed,
+  logoutRequested,
+  logoutSucceeded,
   registerFailed,
   registerRequested,
   registerSucceeded,
@@ -111,4 +114,18 @@ export const restoreSessionEffect = createEffect(
       ),
     ),
   { functional: true },
+);
+
+export const logoutEffect = createEffect(
+  (actions$ = inject(Actions), tokenService = inject(Token), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(logoutRequested),
+      exhaustMap(() =>
+        authService.logout().pipe(
+          tap(() => tokenService.clearToken()),
+          map(() => logoutSucceeded()),
+          catchError(() => of(logoutFailed())),
+        ),
+      ),
+    ),
 );
