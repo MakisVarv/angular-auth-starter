@@ -10,11 +10,12 @@ import { LogoutAll } from './features/auth/pages/logout-all/logout-all';
 import { ResetPassword } from './features/auth/pages/reset-password/reset-password';
 import { ForgotPassword } from './features/auth/pages/forgot-password/forgot-password';
 import { authGuard } from './features/auth/guards/auth-guard';
+import { guestGuard } from './features/auth/guards/guest-guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
-  { path: 'login', component: Login },
-  { path: 'register', component: Register },
+  { path: 'login', component: Login, canActivate: [guestGuard] },
+  { path: 'register', component: Register, canActivate: [guestGuard] },
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'change-email', component: ChangeEmail, canActivate: [authGuard] },
   { path: 'change-password', component: ChangePassword, canActivate: [authGuard] },
