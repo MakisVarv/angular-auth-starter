@@ -11,6 +11,8 @@ import { ResetPassword } from './features/auth/pages/reset-password/reset-passwo
 import { ForgotPassword } from './features/auth/pages/forgot-password/forgot-password';
 import { authGuard } from './features/auth/guards/auth-guard';
 import { guestGuard } from './features/auth/guards/guest-guard';
+import { Dashboard } from './features/dashboard/dashboard/dashboard';
+import { permissionGuard } from './features/auth/guards/permission-guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -22,5 +24,6 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPassword },
   { path: 'reset-password', component: ResetPassword },
   { path: 'logout-all', component: LogoutAll, canActivate: [authGuard] },
+  { path: 'dashboard', component: Dashboard, canActivate: [permissionGuard(['dashboard.read'])] },
   { path: '**', component: NotFound },
 ];
