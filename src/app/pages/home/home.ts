@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { selectAuthStatus } from '../../features/auth/store/auth.selectors';
+import { selectAuthStatus, selectCurrentUser } from '../../features/auth/store/auth.selectors';
+import { getAuthenticatedDestination } from '../../features/auth/navigation';
 
 @Component({
   imports: [RouterLink],
@@ -13,6 +14,20 @@ import { selectAuthStatus } from '../../features/auth/store/auth.selectors';
 export class Home {
   private readonly store = inject(Store);
   readonly authStatus = this.store.selectSignal(selectAuthStatus);
+  readonly currentUser = this.store.selectSignal(selectCurrentUser);
+  readonly authenticatedDestination = computed(() => {
+    const user = this.currentUser();
+    if (user === null) return null;
+    return getAuthenticatedDestination(user);
+  });
+  readonly authenticatedLabel = computed(() => {
+    const dest = this.authenticatedDestination();
+    if (dest == null) return null;
+    if (dest == '/dashboard') {
+      return 'Go To Dashboard';
+    }
+    return 'View Profile';
+  });
   title = 'Production-oriented starter';
   subTitle = 'Build on a solid foundation';
   description =

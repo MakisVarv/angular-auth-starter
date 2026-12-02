@@ -20,6 +20,8 @@ import {
 } from './auth.actions';
 import { Token } from '../services/token';
 import { TokenRefresh } from '../services/token-refresh';
+import { Router } from '@angular/router';
+import { getAuthenticatedDestination } from '../navigation';
 
 export const loginEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth), tokenService = inject(Token)) =>
@@ -45,6 +47,17 @@ export const loginFailToastEffect = createEffect(
       ofType(loginFailed),
       tap(() => {
         toast.error('Login failed. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const loginSuccessNavigationEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router)) =>
+    actions$.pipe(
+      ofType(loginSucceeded),
+      tap((action) => {
+        const authenticatedDestination = getAuthenticatedDestination(action.user);
+        router.navigateByUrl(authenticatedDestination);
       }),
     ),
   { functional: true, dispatch: false },

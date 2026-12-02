@@ -12,12 +12,12 @@
 
         <p class="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-600">{{description}}</p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <!-- {user ? (
-          <Link to={authenticatedDestination}
+          @if (authStatus() === 'authenticated'){
+          <a [routerLink]="authenticatedDestination()"
             class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
-          {authenticatedLabel}
-          </Link>
-          ) : ( -->
+            {{authenticatedLabel()}}
+          </a>
+          }@else if(authStatus() === 'unauthenticated'){
           <a routerLink="/login"
             class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
             Sign In
@@ -26,6 +26,7 @@
             class="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300">
             Create Account
           </a>
+          }
         </div>
       </div>
     </div>
@@ -71,7 +72,19 @@
         Use the existing application foundation and focus on building the
         features that make your product unique.
       </p>
+      <div class="mt-6">
+        @if (authStatus() === 'authenticated'){
+        <a [routerLink]="authenticatedDestination()"
+          class="inline-flex rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+          {{authenticatedLabel()}}
+        </a>
+        }@else if(authStatus() === 'unauthenticated'){
+        <a routerLink="/register"
+          class="inline-flex rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+          Create Account
+        </a>
+        }
+      </div>
     </div>
   </section>
-
 </div>

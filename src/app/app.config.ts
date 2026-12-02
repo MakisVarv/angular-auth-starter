@@ -7,6 +7,7 @@ import { provideEffects } from '@ngrx/effects';
 import {
   loginEffect,
   loginFailToastEffect,
+  loginSuccessNavigationEffect,
   logoutEffect,
   registerEffect,
   registerFailToastEffect,
@@ -29,6 +30,7 @@ export const appConfig: ApplicationConfig = {
       restoreSessionEffect,
       loginFailToastEffect,
       registerSuccessToastEffect,
+      loginSuccessNavigationEffect,
       registerFailToastEffect,
     }),
   ],
