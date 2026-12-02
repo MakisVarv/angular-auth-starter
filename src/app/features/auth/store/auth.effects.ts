@@ -17,6 +17,7 @@ import {
   restoreSessionFailed,
   restoreSessionRequested,
   restoreSessionSucceeded,
+  sessionExpired,
 } from './auth.actions';
 import { Token } from '../services/token';
 import { TokenRefresh } from '../services/token-refresh';
@@ -67,6 +68,17 @@ export const logoutSuccessNavigationEffect = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(logoutSucceeded),
+      tap(() => {
+        router.navigateByUrl('/login');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
+export const sessionExpiredNavigationEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router)) =>
+    actions$.pipe(
+      ofType(sessionExpired),
       tap(() => {
         router.navigateByUrl('/login');
       }),

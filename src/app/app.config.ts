@@ -14,6 +14,7 @@ import {
   registerFailToastEffect,
   registerSuccessToastEffect,
   restoreSessionEffect,
+  sessionExpiredNavigationEffect,
 } from './features/auth/store/auth.effects';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './features/auth/interceptors/auth-interceptor';
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
       registerSuccessToastEffect,
       loginSuccessNavigationEffect,
       logoutSuccessNavigationEffect,
+      sessionExpiredNavigationEffect,
       registerFailToastEffect,
     }),
   ],
