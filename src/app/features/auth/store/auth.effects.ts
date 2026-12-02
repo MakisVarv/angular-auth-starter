@@ -63,6 +63,17 @@ export const loginSuccessNavigationEffect = createEffect(
   { functional: true, dispatch: false },
 );
 
+export const logoutSuccessNavigationEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router)) =>
+    actions$.pipe(
+      ofType(logoutSucceeded),
+      tap(() => {
+        router.navigateByUrl('/login');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
 export const registerEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth)) =>
     actions$.pipe(
