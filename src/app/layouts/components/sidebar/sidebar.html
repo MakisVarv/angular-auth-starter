@@ -1,0 +1,12 @@
+<aside class="w-60 border-r border-slate-200 bg-blue-900 px-3 py-6">
+  <nav class="flex flex-col gap-1">
+    @for (item of visibleItems(); track item.to){
+
+    <a [routerLink]="item.to" #link='routerLinkActive' routerLinkActive="bg-blue-600 text-white"
+      class='rounded-lg px-3 py-2 text-sm font-medium transition' [class]="!link.isActive ?'
+      text-slate-200 hover:bg-slate-100 hover:text-slate-900':''">
+      {{item.label}}
+    </a>
+    }
+  </nav>
+</aside>
