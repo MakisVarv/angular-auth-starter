@@ -1,0 +1,46 @@
+<header class="border-b border-slate-200 bg-white">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+    <div class="flex items-center gap-2">
+      <a routerLink="/" #homeLink="routerLinkActive" routerLinkActive="bg-blue-900 text-white"
+        [routerLinkActiveOptions]="{ exact: true }" class="rounded-lg px-3 py-2 text-sm font-medium transition"
+        [class]="!homeLink.isActive ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' : ''">
+        Home
+      </a>
+    </div>
+    <div class="flex items-center gap-2">
+
+      @switch (authStatus()) {
+
+      @case ('unauthenticated') {
+      <a routerLink="/login" #loginLink="routerLinkActive" routerLinkActive="bg-blue-900 text-white"
+        class="rounded-lg px-3 py-2 text-sm font-medium transition" [class]="!loginLink.isActive
+          ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          : ''">
+        Login
+      </a>
+      <a routerLink="/register" #registerLink="routerLinkActive" routerLinkActive="bg-blue-900 text-white"
+        class="rounded-lg px-3 py-2 text-sm font-medium transition" [class]="!registerLink.isActive
+          ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          : ''">
+        Register
+      </a>
+      }
+      @case ('authenticated') {
+      <a routerLink="/profile" #profileLink="routerLinkActive" routerLinkActive="bg-blue-900 text-white"
+        class="rounded-lg px-3 py-2 text-sm font-medium transition" [class]="!profileLink.isActive
+          ? 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          : ''">
+        Profile
+      </a>
+      <button class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition
+        hover:bg-slate-100 hover:text-slate-900
+        cursor-pointer disabled:cursor-not-allowed disabled:opacity-50" [disabled]='isLoggingOut()' (click)="Logout()"
+        type="button">
+        {{isLoggingOut()? "Logging out ...":"Log Out"}}
+      </button>
+      }
+      }
+    </div>
+
+  </nav>
+</header>
