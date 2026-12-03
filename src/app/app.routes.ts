@@ -13,17 +13,42 @@ import { authGuard } from './features/auth/guards/auth-guard';
 import { guestGuard } from './features/auth/guards/guest-guard';
 import { Dashboard } from './features/dashboard/dashboard/dashboard';
 import { permissionGuard } from './features/auth/guards/permission-guard';
+import { MainLayout } from './layouts/main-layout/main-layout';
+import { AuthLayout } from './layouts/auth-layout/auth-layout';
+import { AdminLayout } from './layouts/admin-layout/admin-layout';
 
 export const routes: Routes = [
-  { path: '', component: Home },
-  { path: 'login', component: Login, canActivate: [guestGuard] },
-  { path: 'register', component: Register, canActivate: [guestGuard] },
-  { path: 'profile', component: Profile, canActivate: [authGuard] },
+  {
+    path: '',
+    component: MainLayout,
+    children: [
+      { path: '', component: Home },
+      { path: 'profile', component: Profile, canActivate: [authGuard] },
+      {
+        path: '',
+        component: AdminLayout,
+        children: [
+          {
+            path: 'dashboard',
+            component: Dashboard,
+            canActivate: [permissionGuard(['dashboard.read'])],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: '',
+    component: AuthLayout,
+    children: [
+      { path: 'login', component: Login, canActivate: [guestGuard] },
+      { path: 'register', component: Register, canActivate: [guestGuard] },
+      { path: 'forgot-password', component: ForgotPassword },
+      { path: 'reset-password', component: ResetPassword },
+    ],
+  },
   { path: 'change-email', component: ChangeEmail, canActivate: [authGuard] },
   { path: 'change-password', component: ChangePassword, canActivate: [authGuard] },
-  { path: 'forgot-password', component: ForgotPassword },
-  { path: 'reset-password', component: ResetPassword },
   { path: 'logout-all', component: LogoutAll, canActivate: [authGuard] },
-  { path: 'dashboard', component: Dashboard, canActivate: [permissionGuard(['dashboard.read'])] },
   { path: '**', component: NotFound },
 ];
