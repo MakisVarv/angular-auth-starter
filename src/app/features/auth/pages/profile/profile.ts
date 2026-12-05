@@ -3,8 +3,9 @@ import { Component, inject, signal } from '@angular/core';
 import { Auth } from '../../services/auth';
 import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { updateProfileRequested } from '../../store/auth.actions';
-
+import { updateProfileRequested, updateProfileSucceeded } from '../../store/auth.actions';
+import { Actions, ofType } from '@ngrx/effects';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
   imports: [ReactiveFormsModule],
   selector: 'app-profile',
@@ -14,6 +15,7 @@ import { updateProfileRequested } from '../../store/auth.actions';
 })
 export class Profile {
   private readonly store = inject(Store);
+  private readonly actions$ = inject(Actions);
   readonly edit = signal(false);
   user = this.store.selectSignal(selectCurrentUser);
   isUpdatingProfile = this.store.selectSignal(selectIsUpdatingProfile);
@@ -34,6 +36,10 @@ export class Profile {
   });
   constructor() {
     this.populateForm();
+    this.actions$.pipe(ofType(updateProfileSucceeded), takeUntilDestroyed()).subscribe(() => {
+      this.populateForm();
+      this.edit.set(false);
+    });
   }
   onSubmit(): void {
     if (!this.edit() || this.isUpdatingProfile()) {
