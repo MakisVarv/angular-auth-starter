@@ -1,8 +1,9 @@
-import { selectCurrentUser } from './../../store/auth.selectors';
+import { selectCurrentUser, selectIsUpdatingProfile } from './../../store/auth.selectors';
 import { Component, inject, signal } from '@angular/core';
 import { Auth } from '../../services/auth';
 import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import { updateProfileRequested } from '../../store/auth.actions';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -15,6 +16,7 @@ export class Profile {
   private readonly store = inject(Store);
   readonly edit = signal(false);
   user = this.store.selectSignal(selectCurrentUser);
+  isUpdatingProfile = this.store.selectSignal(selectIsUpdatingProfile);
   title = 'Account Details';
   secTitle = 'Security';
   secSubTitle = 'Manage your account credentials and active sessions.';
@@ -39,6 +41,9 @@ export class Profile {
     if (this.profileForm.invalid) {
       return;
     }
+    const data = this.profileForm.getRawValue();
+
+    this.store.dispatch(updateProfileRequested({ data }));
   }
   onCancel(): void {
     this.populateForm();
