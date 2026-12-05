@@ -8,6 +8,9 @@ export const selectAuthStatus = createSelector(selectAuthState, (state) => {
 export const selectIsLoggingIn = createSelector(selectAuthState, (state) => {
   return state.isLoggingIn;
 });
+export const selectIsUpdatinProfile = createSelector(selectAuthState, (state) => {
+  return state.isUpdatingProfile;
+});
 export const selectIsRegistering = createSelector(selectAuthState, (state) => {
   return state.isRegistering;
 });
@@ -19,4 +22,7 @@ export const selectIsLoggingOut = createSelector(selectAuthState, (state) => {
 });
 export const selectCurrentUser = createSelector(selectAuthState, (state) => {
   return state.user;
+});
+export const selectIsUpdatingProfile = createSelector(selectAuthState, (state) => {
+  return state.isUpdatingProfile;
 });

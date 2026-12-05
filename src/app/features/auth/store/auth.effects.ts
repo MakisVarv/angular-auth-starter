@@ -18,6 +18,9 @@ import {
   restoreSessionRequested,
   restoreSessionSucceeded,
   sessionExpired,
+  updateProfileFailed,
+  updateProfileRequested,
+  updateProfileSucceeded,
 } from './auth.actions';
 import { Token } from '../services/token';
 import { TokenRefresh } from '../services/token-refresh';
@@ -62,6 +65,21 @@ export const loginSuccessNavigationEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
+);
+export const UpdateProfileEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(updateProfileRequested),
+
+      exhaustMap(({ data }) =>
+        authService.updateProfile(data).pipe(
+          map((response) => updateProfileSucceeded({ user: response })),
+
+          catchError(() => of(updateProfileFailed())),
+        ),
+      ),
+    ),
+  { functional: true },
 );
 
 export const logoutSuccessNavigationEffect = createEffect(

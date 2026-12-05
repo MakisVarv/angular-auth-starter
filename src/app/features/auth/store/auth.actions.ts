@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { User } from '../../users/types';
-import { LoginCredentials, RegisterCredentials } from '../types';
+import { LoginCredentials, RegisterCredentials, UpdateProfileData } from '../types';
 
 export const loginSucceeded = createAction('[Auth] Login Succeeded', props<{ user: User }>());
 export const loginRequested = createAction(
@@ -8,6 +8,15 @@ export const loginRequested = createAction(
   props<{ credentials: LoginCredentials }>(),
 );
 export const loginFailed = createAction('[Auth] Login Failed');
+export const updateProfileSucceeded = createAction(
+  '[Auth] Update Profile Succeeded',
+  props<{ user: User }>(),
+);
+export const updateProfileRequested = createAction(
+  '[Auth] Update Profile Requested',
+  props<{ data: UpdateProfileData }>(),
+);
+export const updateProfileFailed = createAction('[Auth] Update Profile Failed');
 export const registerSucceeded = createAction('[Auth] Register Succeeded', props<{ user: User }>());
 export const registerRequested = createAction(
   '[Auth] Register Requested',

@@ -14,6 +14,9 @@ import {
   restoreSessionRequested,
   restoreSessionSucceeded,
   sessionExpired,
+  updateProfileFailed,
+  updateProfileRequested,
+  updateProfileSucceeded,
 } from './auth.actions';
 
 export const authReducer = createReducer(
@@ -30,7 +33,15 @@ export const authReducer = createReducer(
   on(loginFailed, (state) => {
     return { ...state, user: null, status: 'unauthenticated', isLoggingIn: false };
   }),
-
+  on(updateProfileRequested, (state) => {
+    return { ...state, isUpdatingProfile: true };
+  }),
+  on(updateProfileSucceeded, (state, action) => {
+    return { ...state, user: action.user, isUpdatingProfile: false };
+  }),
+  on(updateProfileFailed, (state) => {
+    return { ...state, isUpdatingProfile: false };
+  }),
   on(registerSucceeded, (state) => ({
     ...state,
     isRegistering: false,
