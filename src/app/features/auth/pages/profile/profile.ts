@@ -36,13 +36,17 @@ export class Profile {
     this.populateForm();
   }
   onSubmit(): void {
+    if (!this.edit() || this.isUpdatingProfile()) {
+      return;
+    }
+
     this.profileForm.markAllAsTouched();
 
     if (this.profileForm.invalid) {
       return;
     }
-    const data = this.profileForm.getRawValue();
-
+    const formData = this.profileForm.getRawValue();
+    const data = { ...formData, phone: formData.phone.trim() || null };
     this.store.dispatch(updateProfileRequested({ data }));
   }
   onCancel(): void {
