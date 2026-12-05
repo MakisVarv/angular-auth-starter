@@ -66,7 +66,7 @@ export const loginSuccessNavigationEffect = createEffect(
     ),
   { functional: true, dispatch: false },
 );
-export const UpdateProfileEffect = createEffect(
+export const updateProfileEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth)) =>
     actions$.pipe(
       ofType(updateProfileRequested),
