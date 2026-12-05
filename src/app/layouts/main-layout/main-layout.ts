@@ -5,7 +5,7 @@ import { Navbar } from '../components/navbar/navbar';
 @Component({
   imports: [RouterOutlet, Navbar],
   selector: 'app-main-layout',
-  styleUrl: './main-layout.css',
   templateUrl: './main-layout.html',
+  host: { class: 'flex min-h-screen flex-col' },
 })
 export class MainLayout {}

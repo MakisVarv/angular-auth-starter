@@ -5,7 +5,9 @@ import { Sidebar } from '../components/sidebar/sidebar';
 @Component({
   imports: [RouterOutlet, Sidebar],
   selector: 'app-admin-layout',
-  styleUrl: './admin-layout.css',
   templateUrl: './admin-layout.html',
+  host: {
+    class: 'flex flex-1 min-w-0',
+  },
 })
 export class AdminLayout {}

@@ -8,8 +8,8 @@ import { getAuthenticatedDestination } from '../../features/auth/navigation';
 @Component({
   imports: [RouterLink],
   selector: 'app-home',
-  styleUrl: './home.css',
   templateUrl: './home.html',
+  host: { class: 'flex-1 bg-slate-50' },
 })
 export class Home {
   private readonly store = inject(Store);

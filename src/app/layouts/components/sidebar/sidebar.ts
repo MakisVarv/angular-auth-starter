@@ -9,6 +9,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-sidebar',
   styleUrl: './sidebar.css',
   templateUrl: './sidebar.html',
+  host: {
+    class: 'flex shrink-0',
+  },
 })
 export class Sidebar {
   private readonly store = inject(Store);
