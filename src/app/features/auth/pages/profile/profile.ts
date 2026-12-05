@@ -1,9 +1,56 @@
-import { Component } from '@angular/core';
+import { selectCurrentUser } from './../../store/auth.selectors';
+import { Component, inject, signal } from '@angular/core';
+import { Auth } from '../../services/auth';
+import { Store } from '@ngrx/store';
+import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
-  imports: [],
+  imports: [ReactiveFormsModule],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
+  host: { class: 'flex-1 bg-slate-50 px-4 py-10' },
 })
-export class Profile {}
+export class Profile {
+  private readonly store = inject(Store);
+  readonly edit = signal(false);
+  user = this.store.selectSignal(selectCurrentUser);
+  title = 'Account Details';
+  secTitle = 'Security';
+  secSubTitle = 'Manage your account credentials and active sessions.';
+  authService = inject(Auth);
+  profileForm = new FormGroup({
+    first_name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    last_name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    phone: new FormControl('', { nonNullable: true }),
+  });
+  constructor() {
+    this.populateForm();
+  }
+  onSubmit(): void {
+    this.profileForm.markAllAsTouched();
+
+    if (this.profileForm.invalid) {
+      return;
+    }
+  }
+  onCancel(): void {
+    this.populateForm();
+    this.edit.set(false);
+  }
+  populateForm(): void {
+    const user = this.user();
+    if (!user) return;
+    this.profileForm.patchValue({
+      first_name: user.first_name,
+      last_name: user.last_name,
+      phone: user.phone ?? '',
+    });
+  }
+}
