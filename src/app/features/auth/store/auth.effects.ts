@@ -55,6 +55,26 @@ export const loginFailToastEffect = createEffect(
     ),
   { functional: true, dispatch: false },
 );
+export const updateProfileFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(updateProfileFailed),
+      tap(() => {
+        toast.error('Update profile failed. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const updateProfileSuccessToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(updateProfileSucceeded),
+      tap(() => {
+        toast.success('Profile updated successfully!');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
 export const loginSuccessNavigationEffect = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
