@@ -30,3 +30,7 @@ export interface ChangeEmailData {
   current_password: string;
   email: string;
 }
+export interface ChangePasswordData {
+  current_password: string;
+  new_password: string;
+}
