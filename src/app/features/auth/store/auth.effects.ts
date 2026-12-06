@@ -182,14 +182,6 @@ export const changeEmailEffect = createEffect(
     ),
   { functional: true },
 );
-export const changeEmailSessionInvalidationEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(changeEmailSucceeded),
-      map(() => sessionInvalidated()),
-    ),
-  { functional: true },
-);
 export const changeEmailFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
@@ -227,14 +219,7 @@ export const changePasswordEffect = createEffect(
     ),
   { functional: true },
 );
-export const changePasswordSessionInvalidationEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(changePasswordSucceeded),
-      map(() => sessionInvalidated()),
-    ),
-  { functional: true },
-);
+
 export const changePasswordFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
@@ -254,45 +239,6 @@ export const changePasswordSuccessToastEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
-);
-export const sessionInvalidatedEffect = createEffect(
-  (actions$ = inject(Actions), tokenService = inject(Token)) =>
-    actions$.pipe(
-      ofType(sessionInvalidated),
-      tap(() => tokenService.clearToken()),
-    ),
-  { functional: true, dispatch: false },
-);
-export const restoreSessionEffect = createEffect(
-  (
-    actions$ = inject(Actions),
-    tokenRefresh = inject(TokenRefresh),
-    tokenService = inject(Token),
-    authService = inject(Auth),
-  ) =>
-    actions$.pipe(
-      ofType(restoreSessionRequested),
-      exhaustMap(() =>
-        tokenRefresh.refreshAccessToken().pipe(
-          switchMap((response) => {
-            if (response === null) {
-              tokenService.clearToken();
-              return of(restoreSessionFailed());
-            }
-
-            tokenService.setToken(response.access_token);
-            return authService
-              .getCurrentUser()
-              .pipe(map((user) => restoreSessionSucceeded({ user })));
-          }),
-          catchError(() => {
-            tokenService.clearToken();
-            return of(restoreSessionFailed());
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
 );
 
 export const logoutEffect = createEffect(
@@ -333,14 +279,6 @@ export const logoutAllEffect = createEffect(
     ),
   { functional: true },
 );
-export const logoutAllSessionInvalidationEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(logoutAllSucceeded),
-      map(() => sessionInvalidated()),
-    ),
-  { functional: true },
-);
 export const logoutAllFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
@@ -360,4 +298,52 @@ export const logoutAllSuccessToastEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
+);
+
+export const sessionInvalidatedEffect = createEffect(
+  (actions$ = inject(Actions), tokenService = inject(Token)) =>
+    actions$.pipe(
+      ofType(sessionInvalidated),
+      tap(() => tokenService.clearToken()),
+    ),
+  { functional: true, dispatch: false },
+);
+export const restoreSessionEffect = createEffect(
+  (
+    actions$ = inject(Actions),
+    tokenRefresh = inject(TokenRefresh),
+    tokenService = inject(Token),
+    authService = inject(Auth),
+  ) =>
+    actions$.pipe(
+      ofType(restoreSessionRequested),
+      exhaustMap(() =>
+        tokenRefresh.refreshAccessToken().pipe(
+          switchMap((response) => {
+            if (response === null) {
+              tokenService.clearToken();
+              return of(restoreSessionFailed());
+            }
+
+            tokenService.setToken(response.access_token);
+            return authService
+              .getCurrentUser()
+              .pipe(map((user) => restoreSessionSucceeded({ user })));
+          }),
+          catchError(() => {
+            tokenService.clearToken();
+            return of(restoreSessionFailed());
+          }),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const securityOperationSuccessEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changeEmailSucceeded, changePasswordSucceeded, logoutAllSucceeded),
+      map(() => sessionInvalidated()),
+    ),
+  { functional: true },
 );
