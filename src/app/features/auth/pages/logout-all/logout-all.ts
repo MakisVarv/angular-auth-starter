@@ -19,6 +19,7 @@ export class LogoutAll {
   readonly isLoggingOutAll = this.store.selectSignal(selectIsLoggingOutAll);
   back = '← Back to Profile';
   title = 'Log out from all sessions';
+  warning = 'This will sign you out of all devices, including your current session.';
   logoutAllForm = new FormGroup({
     current_password: new FormControl('', {
       nonNullable: true,
