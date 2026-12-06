@@ -26,7 +26,7 @@ export class ChangePassword {
     }),
     new_password: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, Validators.minLength(8)],
     }),
     confirm_password: new FormControl('', {
       nonNullable: true,
@@ -51,6 +51,7 @@ export class ChangePassword {
       return;
     }
     if (new_password === current_password) {
+      toast.error('Your new password must be different from your current password.');
       return;
     }
     this.store.dispatch(changePasswordRequested({ data: { current_password, new_password } }));
