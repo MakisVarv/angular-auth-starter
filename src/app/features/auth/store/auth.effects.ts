@@ -5,6 +5,7 @@ import { toast } from 'ngx-sonner';
 import { tap } from 'rxjs';
 import { Auth } from '../services/auth';
 import {
+  changeEmailFailed,
   changeEmailRequested,
   changeEmailSucceeded,
   loginFailed,
@@ -174,6 +175,42 @@ export const changeEmailEffect = createEffect(
     ),
   { functional: true },
 );
+export const sessionInvalidatedEffect = createEffect(
+  (actions$ = inject(Actions), tokenService = inject(Token)) =>
+    actions$.pipe(
+      ofType(sessionInvalidated),
+      tap(() => tokenService.clearToken()),
+    ),
+  { functional: true, dispatch: false },
+);
+export const changeEmailSessionInvalidationEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changeEmailSucceeded),
+      map(() => sessionInvalidated()),
+    ),
+  { functional: true },
+);
+export const changeEmailFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changeEmailFailed),
+      tap(() => {
+        toast.error('Changing email failed. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const changeEmailSuccessToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changeEmailSucceeded),
+      tap(() => {
+        toast.success('Email changed successfully!');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
 export const restoreSessionEffect = createEffect(
   (
     actions$ = inject(Actions),
@@ -228,12 +265,4 @@ export const logoutEffect = createEffect(
       ),
     ),
   { functional: true },
-);
-export const sessionInvalidatedEffect = createEffect(
-  (actions$ = inject(Actions), tokenService = inject(Token)) =>
-    actions$.pipe(
-      ofType(sessionInvalidated),
-      tap(() => tokenService.clearToken()),
-    ),
-  { functional: true, dispatch: false },
 );

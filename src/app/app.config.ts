@@ -5,6 +5,10 @@ import { provideState, provideStore } from '@ngrx/store';
 import { authReducer } from './features/auth/store/auth.reducer';
 import { provideEffects } from '@ngrx/effects';
 import {
+  changeEmailEffect,
+  changeEmailFailToastEffect,
+  changeEmailSessionInvalidationEffect,
+  changeEmailSuccessToastEffect,
   loginEffect,
   loginFailToastEffect,
   loginSuccessNavigationEffect,
@@ -15,6 +19,7 @@ import {
   registerSuccessToastEffect,
   restoreSessionEffect,
   sessionExpiredNavigationEffect,
+  sessionInvalidatedEffect,
   updateProfileEffect,
   updateProfileFailToastEffect,
   updateProfileSuccessToastEffect,
@@ -35,6 +40,11 @@ export const appConfig: ApplicationConfig = {
       restoreSessionEffect,
       loginFailToastEffect,
       updateProfileEffect,
+      changeEmailEffect,
+      sessionInvalidatedEffect,
+      changeEmailSessionInvalidationEffect,
+      changeEmailFailToastEffect,
+      changeEmailSuccessToastEffect,
       registerSuccessToastEffect,
       loginSuccessNavigationEffect,
       logoutSuccessNavigationEffect,
