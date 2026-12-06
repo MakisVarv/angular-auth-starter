@@ -34,6 +34,3 @@ export interface ChangePasswordData {
   current_password: string;
   new_password: string;
 }
-export interface LogoutAllData {
-  current_password: string;
-}
