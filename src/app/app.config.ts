@@ -23,6 +23,7 @@ import {
   registerFailToastEffect,
   registerSuccessToastEffect,
   restoreSessionEffect,
+  securityOperationSuccessEffect,
   sessionExpiredNavigationEffect,
   sessionInvalidatedEffect,
   updateProfileEffect,
