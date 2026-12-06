@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
-import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
 import { NotFound } from './pages/not-found/not-found';
 import { ChangeEmail } from './features/auth/pages/change-email/change-email';
@@ -16,6 +15,7 @@ import { permissionGuard } from './features/auth/guards/permission-guard';
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { AdminLayout } from './layouts/admin-layout/admin-layout';
+import { Login } from './features/auth/pages/login/login';
 
 export const routes: Routes = [
   {
