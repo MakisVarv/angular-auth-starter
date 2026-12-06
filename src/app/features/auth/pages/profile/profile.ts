@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { selectCurrentUser, selectIsUpdatingProfile } from './../../store/auth.selectors';
 import { Component, inject, signal } from '@angular/core';
 import { Auth } from '../../services/auth';
@@ -7,7 +8,7 @@ import { updateProfileRequested, updateProfileSucceeded } from '../../store/auth
 import { Actions, ofType } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',

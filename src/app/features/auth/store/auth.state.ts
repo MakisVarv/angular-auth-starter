@@ -8,6 +8,7 @@ export interface AuthState {
   isLoggingIn: boolean;
   isRegistering: boolean;
   isUpdatingProfile: boolean;
+  isChangingEmail: boolean;
   isLoggingOut: boolean;
   registrationStatus: RegistrationStatus;
 }
@@ -18,6 +19,7 @@ export const initialAuthState: AuthState = {
   isLoggingIn: false,
   isRegistering: false,
   isUpdatingProfile: false,
+  isChangingEmail: false,
   isLoggingOut: false,
   registrationStatus: 'idle',
 };

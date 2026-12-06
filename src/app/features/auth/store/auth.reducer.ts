@@ -1,6 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
 import { initialAuthState } from './auth.state';
 import {
+  changeEmailFailed,
+  changeEmailRequested,
+  changeEmailSucceeded,
   loginFailed,
   loginRequested,
   loginSucceeded,
@@ -14,6 +17,7 @@ import {
   restoreSessionRequested,
   restoreSessionSucceeded,
   sessionExpired,
+  sessionInvalidated,
   updateProfileFailed,
   updateProfileRequested,
   updateProfileSucceeded,
@@ -41,6 +45,15 @@ export const authReducer = createReducer(
   }),
   on(updateProfileFailed, (state) => {
     return { ...state, isUpdatingProfile: false };
+  }),
+  on(changeEmailRequested, (state) => {
+    return { ...state, isChangingEmail: true };
+  }),
+  on(changeEmailSucceeded, (state) => {
+    return { ...state, isChangingEmail: false };
+  }),
+  on(changeEmailFailed, (state) => {
+    return { ...state, isChangingEmail: false };
   }),
   on(registerSucceeded, (state) => ({
     ...state,
@@ -96,6 +109,10 @@ export const authReducer = createReducer(
   on(sessionExpired, (state) => ({
     ...state,
     user: null,
+    status: 'unauthenticated',
+  })),
+  on(sessionInvalidated, () => ({
+    ...initialAuthState,
     status: 'unauthenticated',
   })),
 );

@@ -5,6 +5,8 @@ import { toast } from 'ngx-sonner';
 import { tap } from 'rxjs';
 import { Auth } from '../services/auth';
 import {
+  changeEmailRequested,
+  changeEmailSucceeded,
   loginFailed,
   loginRequested,
   loginSucceeded,
@@ -18,6 +20,7 @@ import {
   restoreSessionRequested,
   restoreSessionSucceeded,
   sessionExpired,
+  sessionInvalidated,
   updateProfileFailed,
   updateProfileRequested,
   updateProfileSucceeded,
@@ -116,7 +119,7 @@ export const logoutSuccessNavigationEffect = createEffect(
 export const sessionExpiredNavigationEffect = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
-      ofType(sessionExpired),
+      ofType(sessionExpired, sessionInvalidated),
       tap(() => {
         router.navigateByUrl('/login');
       }),
@@ -157,6 +160,19 @@ export const registerFailToastEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
+);
+export const changeEmailEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(changeEmailRequested),
+      exhaustMap(({ data }) =>
+        authService.reauthenticate(data.current_password).pipe(
+          switchMap((response) => authService.changeEmail(response.access_token, data.email)),
+          map((response) => changeEmailSucceeded({ message: response.message })),
+        ),
+      ),
+    ),
+  { functional: true },
 );
 export const restoreSessionEffect = createEffect(
   (
@@ -212,4 +228,12 @@ export const logoutEffect = createEffect(
       ),
     ),
   { functional: true },
+);
+export const sessionInvalidatedEffect = createEffect(
+  (actions$ = inject(Actions), tokenService = inject(Token)) =>
+    actions$.pipe(
+      ofType(sessionInvalidated),
+      tap(() => tokenService.clearToken()),
+    ),
+  { functional: true, dispatch: false },
 );

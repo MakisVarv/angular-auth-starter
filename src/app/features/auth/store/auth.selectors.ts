@@ -11,6 +11,9 @@ export const selectIsLoggingIn = createSelector(selectAuthState, (state) => {
 export const selectIsUpdatingProfile = createSelector(selectAuthState, (state) => {
   return state.isUpdatingProfile;
 });
+export const selectIsChangingEmail = createSelector(selectAuthState, (state) => {
+  return state.isChangingEmail;
+});
 export const selectIsRegistering = createSelector(selectAuthState, (state) => {
   return state.isRegistering;
 });

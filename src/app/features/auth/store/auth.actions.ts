@@ -1,6 +1,11 @@
 import { createAction, props } from '@ngrx/store';
 import { User } from '../../users/types';
-import { LoginCredentials, RegisterCredentials, UpdateProfileData } from '../types';
+import {
+  ChangeEmailData,
+  LoginCredentials,
+  RegisterCredentials,
+  UpdateProfileData,
+} from '../types';
 
 export const loginSucceeded = createAction('[Auth] Login Succeeded', props<{ user: User }>());
 export const loginRequested = createAction(
@@ -22,7 +27,16 @@ export const registerRequested = createAction(
   '[Auth] Register Requested',
   props<{ credentials: RegisterCredentials }>(),
 );
-export const registerFailed = createAction('[Auth] Register Failed');
+export const registerFailed = createAction('[Auth] Change email Failed');
+export const changeEmailSucceeded = createAction(
+  '[Auth] Change email Succeeded',
+  props<{ message: string }>(),
+);
+export const changeEmailRequested = createAction(
+  '[Auth] Change email Requested',
+  props<{ data: ChangeEmailData }>(),
+);
+export const changeEmailFailed = createAction('[Auth] Change email Failed');
 export const restoreSessionSucceeded = createAction(
   '[Auth] Restore Session Succeeded',
   props<{ user: User }>(),
@@ -33,3 +47,4 @@ export const logoutSucceeded = createAction('[Auth] Logout Succeeded');
 export const logoutRequested = createAction('[Auth] Logout Requested');
 export const logoutFailed = createAction('[Auth] Logout Failed');
 export const sessionExpired = createAction('[Auth] Session Expired');
+export const sessionInvalidated = createAction('[Auth] Session Invalidated');
