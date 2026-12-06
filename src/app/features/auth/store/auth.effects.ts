@@ -14,6 +14,9 @@ import {
   loginFailed,
   loginRequested,
   loginSucceeded,
+  logoutAllFailed,
+  logoutAllRequested,
+  logoutAllSucceeded,
   logoutFailed,
   logoutRequested,
   logoutSucceeded,
@@ -314,4 +317,47 @@ export const logoutEffect = createEffect(
       ),
     ),
   { functional: true },
+);
+
+export const logoutAllEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(logoutAllRequested),
+      exhaustMap(({ current_password }) =>
+        authService.reauthenticate(current_password).pipe(
+          switchMap((response) => authService.logoutAll(response.access_token)),
+          map(() => logoutAllSucceeded()),
+          catchError(() => of(logoutAllFailed())),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const logoutAllSessionInvalidationEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(logoutAllSucceeded),
+      map(() => sessionInvalidated()),
+    ),
+  { functional: true },
+);
+export const logoutAllFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(logoutAllFailed),
+      tap(() => {
+        toast.error('Could not logout from all sessions. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const logoutAllSuccessToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(logoutAllSucceeded),
+      tap(() => {
+        toast.success('Logged out from all sessions successfully!');
+      }),
+    ),
+  { functional: true, dispatch: false },
 );
