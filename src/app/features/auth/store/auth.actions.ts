@@ -27,7 +27,7 @@ export const registerRequested = createAction(
   '[Auth] Register Requested',
   props<{ credentials: RegisterCredentials }>(),
 );
-export const registerFailed = createAction('[Auth] Change email Failed');
+export const registerFailed = createAction('[Auth] Register Failed');
 export const changeEmailSucceeded = createAction(
   '[Auth] Change email Succeeded',
   props<{ message: string }>(),
