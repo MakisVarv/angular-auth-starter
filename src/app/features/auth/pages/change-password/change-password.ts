@@ -3,12 +3,15 @@ import { selectCurrentUser, selectIsChangingPassword } from '../../store/auth.se
 import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { toast } from 'ngx-sonner';
+import { changePasswordRequested } from '../../store/auth.actions';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
   selector: 'app-change-password',
   styleUrl: './change-password.css',
   templateUrl: './change-password.html',
+  host: { class: 'w-full max-w-md' },
 })
 export class ChangePassword {
   private readonly store = inject(Store);
@@ -30,5 +33,26 @@ export class ChangePassword {
       validators: [Validators.required],
     }),
   });
-  onSubmit() {}
+  onSubmit() {
+    if (this.isChangingPassword()) {
+      return;
+    }
+    const user = this.currentUser();
+    if (user === null) return;
+    this.changePasswordForm.markAllAsTouched();
+
+    if (this.changePasswordForm.invalid) {
+      return;
+    }
+    const formData = this.changePasswordForm.getRawValue();
+    const { current_password, new_password, confirm_password } = formData;
+    if (new_password !== confirm_password) {
+      toast.error("Password don't match!");
+      return;
+    }
+    if (new_password === current_password) {
+      return;
+    }
+    this.store.dispatch(changePasswordRequested({ data: { current_password, new_password } }));
+  }
 }

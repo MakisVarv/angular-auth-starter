@@ -8,6 +8,9 @@ import {
   changeEmailFailed,
   changeEmailRequested,
   changeEmailSucceeded,
+  changePasswordFailed,
+  changePasswordRequested,
+  changePasswordSucceeded,
   loginFailed,
   loginRequested,
   loginSucceeded,
@@ -176,14 +179,6 @@ export const changeEmailEffect = createEffect(
     ),
   { functional: true },
 );
-export const sessionInvalidatedEffect = createEffect(
-  (actions$ = inject(Actions), tokenService = inject(Token)) =>
-    actions$.pipe(
-      ofType(sessionInvalidated),
-      tap(() => tokenService.clearToken()),
-    ),
-  { functional: true, dispatch: false },
-);
 export const changeEmailSessionInvalidationEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
@@ -209,6 +204,59 @@ export const changeEmailSuccessToastEffect = createEffect(
       tap(() => {
         toast.success('Email changed successfully!');
       }),
+    ),
+  { functional: true, dispatch: false },
+);
+
+export const changePasswordEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(changePasswordRequested),
+      exhaustMap(({ data }) =>
+        authService.reauthenticate(data.current_password).pipe(
+          switchMap((response) =>
+            authService.changePassword(response.access_token, data.new_password),
+          ),
+          map((response) => changePasswordSucceeded({ message: response.message })),
+          catchError(() => of(changePasswordFailed())),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const changePasswordSessionInvalidationEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changePasswordSucceeded),
+      map(() => sessionInvalidated()),
+    ),
+  { functional: true },
+);
+export const changePasswordFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changePasswordFailed),
+      tap(() => {
+        toast.error('Changing Password failed. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const changePasswordSuccessToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changePasswordSucceeded),
+      tap(() => {
+        toast.success('Password changed successfully!');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const sessionInvalidatedEffect = createEffect(
+  (actions$ = inject(Actions), tokenService = inject(Token)) =>
+    actions$.pipe(
+      ofType(sessionInvalidated),
+      tap(() => tokenService.clearToken()),
     ),
   { functional: true, dispatch: false },
 );
