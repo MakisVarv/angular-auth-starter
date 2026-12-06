@@ -170,6 +170,7 @@ export const changeEmailEffect = createEffect(
         authService.reauthenticate(data.current_password).pipe(
           switchMap((response) => authService.changeEmail(response.access_token, data.email)),
           map((response) => changeEmailSucceeded({ message: response.message })),
+          catchError(() => of(changeEmailFailed())),
         ),
       ),
     ),
