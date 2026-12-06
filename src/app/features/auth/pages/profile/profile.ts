@@ -62,7 +62,7 @@ export class Profile {
   populateForm(): void {
     const user = this.user();
     if (!user) return;
-    this.profileForm.patchValue({
+    this.profileForm.reset({
       first_name: user.first_name,
       last_name: user.last_name,
       phone: user.phone ?? '',
