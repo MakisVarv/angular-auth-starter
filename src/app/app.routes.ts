@@ -16,6 +16,7 @@ import { MainLayout } from './layouts/main-layout/main-layout';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { AdminLayout } from './layouts/admin-layout/admin-layout';
 import { Login } from './features/auth/pages/login/login';
+import { SecurityPageLayout } from './features/auth/layouts/security-page-layout/security-page-layout';
 
 export const routes: Routes = [
   {
@@ -35,6 +36,15 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: '',
+        component: SecurityPageLayout,
+        children: [
+          { path: 'change-email', component: ChangeEmail, canActivate: [authGuard] },
+          { path: 'change-password', component: ChangePassword, canActivate: [authGuard] },
+          { path: 'logout-all', component: LogoutAll, canActivate: [authGuard] },
+        ],
+      },
     ],
   },
   {
@@ -47,8 +57,5 @@ export const routes: Routes = [
       { path: 'reset-password', component: ResetPassword },
     ],
   },
-  { path: 'change-email', component: ChangeEmail, canActivate: [authGuard] },
-  { path: 'change-password', component: ChangePassword, canActivate: [authGuard] },
-  { path: 'logout-all', component: LogoutAll, canActivate: [authGuard] },
   { path: '**', component: NotFound },
 ];
