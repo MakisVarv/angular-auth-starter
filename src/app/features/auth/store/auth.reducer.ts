@@ -4,6 +4,9 @@ import {
   changeEmailFailed,
   changeEmailRequested,
   changeEmailSucceeded,
+  changePasswordFailed,
+  changePasswordRequested,
+  changePasswordSucceeded,
   loginFailed,
   loginRequested,
   loginSucceeded,
@@ -54,6 +57,15 @@ export const authReducer = createReducer(
   }),
   on(changeEmailFailed, (state) => {
     return { ...state, isChangingEmail: false };
+  }),
+  on(changePasswordRequested, (state) => {
+    return { ...state, isChangingPassword: true };
+  }),
+  on(changePasswordSucceeded, (state) => {
+    return { ...state, isChangingPassword: false };
+  }),
+  on(changePasswordFailed, (state) => {
+    return { ...state, isChangingPassword: false };
   }),
   on(registerSucceeded, (state) => ({
     ...state,
