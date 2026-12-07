@@ -32,3 +32,12 @@ export const selectIsLoggingOutAll = createSelector(selectAuthState, (state) => 
 export const selectCurrentUser = createSelector(selectAuthState, (state) => {
   return state.user;
 });
+export const selectForgotPasswordStatus = createSelector(selectAuthState, (state) => {
+  return state.forgotPasswordStatus;
+});
+export const selectForgotPasswordMessage = createSelector(selectAuthState, (state) => {
+  return state.forgotPasswordMessage;
+});
+export const selectIsForgettingPassword = createSelector(selectAuthState, (state) => {
+  return state.forgotPasswordStatus === 'submitting';
+});

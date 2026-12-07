@@ -11,6 +11,9 @@ import {
   changePasswordFailed,
   changePasswordRequested,
   changePasswordSucceeded,
+  forgotPasswordFailed,
+  forgotPasswordRequested,
+  forgotPasswordSucceeded,
   loginFailed,
   loginRequested,
   loginSucceeded,
@@ -299,7 +302,29 @@ export const logoutAllSuccessToastEffect = createEffect(
     ),
   { functional: true, dispatch: false },
 );
-
+export const forgotPasswordEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(forgotPasswordRequested),
+      exhaustMap(({ email }) =>
+        authService.forgotPassword(email).pipe(
+          map((response) => forgotPasswordSucceeded(response)),
+          catchError(() => of(forgotPasswordFailed())),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const forgotPasswordFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(forgotPasswordFailed),
+      tap(() => {
+        toast.error('Unable to send password reset instructions. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
 export const sessionInvalidatedEffect = createEffect(
   (actions$ = inject(Actions), tokenService = inject(Token)) =>
     actions$.pipe(

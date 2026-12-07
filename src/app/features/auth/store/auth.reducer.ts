@@ -7,6 +7,10 @@ import {
   changePasswordFailed,
   changePasswordRequested,
   changePasswordSucceeded,
+  forgotPasswordFailed,
+  forgotPasswordRequested,
+  forgotPasswordStateReset,
+  forgotPasswordSucceeded,
   loginFailed,
   loginRequested,
   loginSucceeded,
@@ -43,6 +47,23 @@ export const authReducer = createReducer(
   on(loginFailed, (state) => {
     return { ...state, user: null, status: 'unauthenticated', isLoggingIn: false };
   }),
+  on(registerSucceeded, (state) => ({
+    ...state,
+    isRegistering: false,
+    registrationStatus: 'success',
+  })),
+
+  on(registerFailed, (state) => ({
+    ...state,
+    isRegistering: false,
+    registrationStatus: 'error',
+  })),
+
+  on(registerRequested, (state) => ({
+    ...state,
+    isRegistering: true,
+    registrationStatus: 'idle',
+  })),
   on(updateProfileRequested, (state) => {
     return { ...state, isUpdatingProfile: true };
   }),
@@ -70,40 +91,6 @@ export const authReducer = createReducer(
   on(changePasswordFailed, (state) => {
     return { ...state, isChangingPassword: false };
   }),
-  on(registerSucceeded, (state) => ({
-    ...state,
-    isRegistering: false,
-    registrationStatus: 'success',
-  })),
-
-  on(registerFailed, (state) => ({
-    ...state,
-    isRegistering: false,
-    registrationStatus: 'error',
-  })),
-
-  on(registerRequested, (state) => ({
-    ...state,
-    isRegistering: true,
-    registrationStatus: 'idle',
-  })),
-
-  on(restoreSessionSucceeded, (state, action) => ({
-    ...state,
-    user: action.user,
-    status: 'authenticated',
-  })),
-
-  on(restoreSessionFailed, (state) => ({
-    ...state,
-    user: null,
-    status: 'unauthenticated',
-  })),
-
-  on(restoreSessionRequested, (state) => ({
-    ...state,
-    status: 'checking',
-  })),
   on(logoutSucceeded, (state) => ({
     ...state,
     user: null,
@@ -134,7 +121,42 @@ export const authReducer = createReducer(
     ...state,
     isLoggingOutAll: true,
   })),
+  on(forgotPasswordRequested, (state) => ({
+    ...state,
+    forgotPasswordStatus: 'submitting',
+    forgotPasswordMessage: null,
+  })),
+  on(forgotPasswordSucceeded, (state, action) => ({
+    ...state,
+    forgotPasswordStatus: 'success',
+    forgotPasswordMessage: action.message,
+  })),
+  on(forgotPasswordFailed, (state) => ({
+    ...state,
+    forgotPasswordStatus: 'error',
+    forgotPasswordMessage: null,
+  })),
+  on(forgotPasswordStateReset, (state) => ({
+    ...state,
+    forgotPasswordStatus: 'idle',
+    forgotPasswordMessage: null,
+  })),
+  on(restoreSessionSucceeded, (state, action) => ({
+    ...state,
+    user: action.user,
+    status: 'authenticated',
+  })),
 
+  on(restoreSessionFailed, (state) => ({
+    ...state,
+    user: null,
+    status: 'unauthenticated',
+  })),
+
+  on(restoreSessionRequested, (state) => ({
+    ...state,
+    status: 'checking',
+  })),
   on(sessionExpired, (state) => ({
     ...state,
     user: null,

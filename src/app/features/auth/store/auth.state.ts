@@ -13,6 +13,8 @@ export interface AuthState {
   isChangingPassword: boolean;
   isLoggingOut: boolean;
   registrationStatus: RegistrationStatus;
+  forgotPasswordStatus: ForgotPasswordStatus;
+  forgotPasswordMessage: string | null;
 }
 
 export const initialAuthState: AuthState = {
@@ -26,5 +28,8 @@ export const initialAuthState: AuthState = {
   isLoggingOutAll: false,
   isLoggingOut: false,
   registrationStatus: 'idle',
+  forgotPasswordStatus: 'idle',
+  forgotPasswordMessage: null,
 };
 export type RegistrationStatus = 'idle' | 'success' | 'error';
+export type ForgotPasswordStatus = 'idle' | 'submitting' | 'success' | 'error';

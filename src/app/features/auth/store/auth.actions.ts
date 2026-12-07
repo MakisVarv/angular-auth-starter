@@ -62,5 +62,15 @@ export const logoutAllRequested = createAction(
   props<{ current_password: string }>(),
 );
 export const logoutAllFailed = createAction('[Auth] Logout All Failed');
+export const forgotPasswordSucceeded = createAction(
+  '[Auth] Forgot password Succeeded',
+  props<{ message: string }>(),
+);
+export const forgotPasswordRequested = createAction(
+  '[Auth] Forgot password Requested',
+  props<{ email: string }>(),
+);
+export const forgotPasswordFailed = createAction('[Auth] Forgot password Failed');
+export const forgotPasswordStateReset = createAction('[Auth] Forgot password State reset');
 export const sessionExpired = createAction('[Auth] Session Expired');
 export const sessionInvalidated = createAction('[Auth] Session Invalidated');
