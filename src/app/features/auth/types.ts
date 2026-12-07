@@ -34,3 +34,7 @@ export interface ChangePasswordData {
   current_password: string;
   new_password: string;
 }
+export interface ResetPasswordData {
+  token: string;
+  new_password: string;
+}

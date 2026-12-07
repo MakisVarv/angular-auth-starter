@@ -5,6 +5,7 @@ import {
   ChangePasswordData,
   LoginCredentials,
   RegisterCredentials,
+  ResetPasswordData,
   UpdateProfileData,
 } from '../types';
 
@@ -72,5 +73,14 @@ export const forgotPasswordRequested = createAction(
 );
 export const forgotPasswordFailed = createAction('[Auth] Forgot password Failed');
 export const forgotPasswordStateReset = createAction('[Auth] Forgot password State reset');
+export const resetPasswordRequested = createAction(
+  '[Auth] Reset password Requested',
+  props<{ data: ResetPasswordData }>(),
+);
+export const resetPasswordFailed = createAction('[Auth] Reset password Failed');
+export const resetPasswordSucceeded = createAction(
+  '[Auth] Reset password Succeeded',
+  props<{ message: string }>(),
+);
 export const sessionExpired = createAction('[Auth] Session Expired');
 export const sessionInvalidated = createAction('[Auth] Session Invalidated');
