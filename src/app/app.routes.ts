@@ -53,8 +53,8 @@ export const routes: Routes = [
     children: [
       { path: 'login', component: Login, canActivate: [guestGuard] },
       { path: 'register', component: Register, canActivate: [guestGuard] },
-      { path: 'forgot-password', component: ForgotPassword },
-      { path: 'reset-password', component: ResetPassword },
+      { path: 'forgot-password', component: ForgotPassword, canActivate: [guestGuard] },
+      { path: 'reset-password', component: ResetPassword, canActivate: [guestGuard] },
     ],
   },
   { path: '**', component: NotFound },
