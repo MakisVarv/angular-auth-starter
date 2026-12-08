@@ -23,6 +23,9 @@ import {
   registerFailed,
   registerRequested,
   registerSucceeded,
+  resetPasswordFailed,
+  resetPasswordRequested,
+  resetPasswordSucceeded,
   restoreSessionFailed,
   restoreSessionRequested,
   restoreSessionSucceeded,
@@ -140,6 +143,18 @@ export const authReducer = createReducer(
     ...state,
     forgotPasswordStatus: 'idle',
     forgotPasswordMessage: null,
+  })),
+  on(resetPasswordSucceeded, (state) => ({
+    ...state,
+    isResettingPassword: false,
+  })),
+  on(resetPasswordFailed, (state) => ({
+    ...state,
+    isResettingPassword: false,
+  })),
+  on(resetPasswordRequested, (state) => ({
+    ...state,
+    isResettingPassword: true,
   })),
   on(restoreSessionSucceeded, (state, action) => ({
     ...state,
