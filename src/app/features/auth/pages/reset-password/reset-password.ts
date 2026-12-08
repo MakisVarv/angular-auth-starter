@@ -14,7 +14,7 @@ import { resetPasswordRequested } from '../../store/auth.actions';
 })
 export class ResetPassword {
   private readonly route = inject(ActivatedRoute);
-  private readonly token = this.route.snapshot.queryParamMap.get('token');
+  protected readonly token = this.route.snapshot.queryParamMap.get('token');
   private readonly store = inject(Store);
   title = 'Set a new password';
   readonly isResettingPassword = this.store.selectSignal(selectIsResettingPassword);
