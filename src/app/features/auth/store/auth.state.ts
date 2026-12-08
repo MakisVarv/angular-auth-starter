@@ -11,6 +11,7 @@ export interface AuthState {
   isLoggingOutAll: boolean;
   isChangingEmail: boolean;
   isChangingPassword: boolean;
+  isResettingPassword: boolean;
   isLoggingOut: boolean;
   registrationStatus: RegistrationStatus;
   forgotPasswordStatus: ForgotPasswordStatus;
@@ -27,6 +28,7 @@ export const initialAuthState: AuthState = {
   isChangingPassword: false,
   isLoggingOutAll: false,
   isLoggingOut: false,
+  isResettingPassword: false,
   registrationStatus: 'idle',
   forgotPasswordStatus: 'idle',
   forgotPasswordMessage: null,

@@ -26,6 +26,9 @@ import {
   registerFailed,
   registerRequested,
   registerSucceeded,
+  resetPasswordFailed,
+  resetPasswordRequested,
+  resetPasswordSucceeded,
   restoreSessionFailed,
   restoreSessionRequested,
   restoreSessionSucceeded,
@@ -321,6 +324,49 @@ export const forgotPasswordFailToastEffect = createEffect(
       ofType(forgotPasswordFailed),
       tap(() => {
         toast.error('Unable to send password reset instructions. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const resetPasswordEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(resetPasswordRequested),
+      exhaustMap(({ data }) =>
+        authService.resetPassword(data.token, data.new_password).pipe(
+          map((response) => resetPasswordSucceeded(response)),
+          catchError(() => of(resetPasswordFailed())),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const resetPasswordFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(resetPasswordFailed),
+      tap(() => {
+        toast.error('Unable to reset your password. Please try again.');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const resetPasswordSuccessToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(resetPasswordSucceeded),
+      tap(({ message }) => {
+        toast.success(message);
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const resetPasswordSuccessNavigationEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router)) =>
+    actions$.pipe(
+      ofType(resetPasswordSucceeded),
+      tap(() => {
+        router.navigate(['/login'], { replaceUrl: true });
       }),
     ),
   { functional: true, dispatch: false },

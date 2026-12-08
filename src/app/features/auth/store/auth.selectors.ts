@@ -29,6 +29,9 @@ export const selectIsLoggingOut = createSelector(selectAuthState, (state) => {
 export const selectIsLoggingOutAll = createSelector(selectAuthState, (state) => {
   return state.isLoggingOutAll;
 });
+export const selectIsResettingPassword = createSelector(selectAuthState, (state) => {
+  return state.isResettingPassword;
+});
 export const selectCurrentUser = createSelector(selectAuthState, (state) => {
   return state.user;
 });
