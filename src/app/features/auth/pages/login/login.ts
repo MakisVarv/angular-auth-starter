@@ -4,8 +4,10 @@ import { Store } from '@ngrx/store';
 import { loginRequested } from '../../store/auth.actions';
 import { selectIsLoggingIn } from '../../store/auth.selectors';
 import { RouterLink } from '@angular/router';
+import { FormField } from '../../../../shared/components/form/form-field/form-field';
+import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FormField, PasswordField],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',

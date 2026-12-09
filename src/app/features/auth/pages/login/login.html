@@ -3,22 +3,9 @@
   <h2 class="mb-6 text-2xl font-semibold tracking-tight text-slate-900">
     {{title}}
   </h2>
-
-  <label class="mb-1.5 block text-sm font-medium text-slate-700" for="email">
-    Email
-  </label>
-
-  <input formControlName="email"
-    class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-    placeholder='Email' id='email' name='email' type='email' />
-
-  <label class="mb-1.5 block text-sm font-medium text-slate-700" for="password">
-    Password
-  </label>
-
-  <input formControlName="password"
-    class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-    placeholder='Password' id='password' name='password' type='password' />
+  <app-form-field label="Email" [control]="loginForm.controls.email" inputId='email' type='email' placeholder='Email' />
+  <app-password-field label="Password" [control]="loginForm.controls.password" inputId='password'
+    placeholder='Password' />
 
   <button [disabled]="isLoggingIn()"
     class="w-full rounded-lg bg-blue-600 px-4 py-2.5 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
