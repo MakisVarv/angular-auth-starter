@@ -3,9 +3,11 @@ import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { registerRequested } from '../../store/auth.actions';
 import { selectIsRegistering } from '../../store/auth.selectors';
+import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
+import { FormField } from '../../../../shared/components/form/form-field/form-field';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PasswordField, FormField],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',

@@ -7,8 +7,9 @@ import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angula
 import { updateProfileRequested, updateProfileSucceeded } from '../../store/auth.actions';
 import { Actions, ofType } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormField } from '../../../../shared/components/form/form-field/form-field';
 @Component({
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, FormField],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
