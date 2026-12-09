@@ -11,7 +11,7 @@
     {{warning}}
   </p>
   <app-password-field label="Current Password" [control]="logoutAllForm.controls.current_password"
-    inputId='current_password' placeholder='Current Password' />
+    [readOnly]="isLoggingOutAll()" inputId='current_password' placeholder='Current Password' />
   <button type="submit" [disabled]="isLoggingOutAll()"
     class="w-full rounded-lg bg-red-600 px-4 py-2.5 font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">
     {{isLoggingOutAll() ? "Logging out..." : "Log out from all sessions"}}
