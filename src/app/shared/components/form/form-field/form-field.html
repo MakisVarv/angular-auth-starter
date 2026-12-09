@@ -1,0 +1,12 @@
+<label class="mb-1.5 block text-sm font-medium text-slate-700" [for]="inputId()">
+  {{label()}}
+</label>
+
+<input [formControl]='control()' [readOnly]="readOnly()" [attr.autocomplete]="autocomplete()"
+  class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+  [placeholder]="placeholder() ?? ''" [id]='inputId()' [name]='inputId()' [type]='type()' />
+@if (control().invalid && control().touched) {
+<p class="mb-3 text-sm text-red-600">
+  {{errorMessage}}
+</p>
+}
