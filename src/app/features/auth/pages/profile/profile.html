@@ -9,7 +9,7 @@
         {{user()?.role.name}}
       </span>
     </div>
-    <app-form-field label="First Name" [control]="profileForm.controls.last_name" inputId='last_name'
+    <app-form-field label="First Name" [control]="profileForm.controls.first_name" inputId='first_name'
       [readOnly]="!edit() || isUpdatingProfile()" placeholder='First Name' />
     <app-form-field label="Last Name" [control]="profileForm.controls.last_name" inputId='last_name'
       [readOnly]="!edit() || isUpdatingProfile()" placeholder='Last Name' />
