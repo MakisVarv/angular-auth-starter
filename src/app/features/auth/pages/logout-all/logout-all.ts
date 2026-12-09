@@ -5,9 +5,10 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { selectCurrentUser } from '../../store/auth.selectors';
+import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, PasswordField],
   selector: 'app-logout-all',
   styleUrl: './logout-all.css',
   templateUrl: './logout-all.html',

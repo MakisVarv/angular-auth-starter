@@ -5,9 +5,10 @@ import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angula
 import { RouterLink } from '@angular/router';
 import { toast } from 'ngx-sonner';
 import { changePasswordRequested } from '../../store/auth.actions';
+import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, PasswordField],
   selector: 'app-change-password',
   styleUrl: './change-password.css',
   templateUrl: './change-password.html',

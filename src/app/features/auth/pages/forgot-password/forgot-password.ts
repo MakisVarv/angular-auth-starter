@@ -8,9 +8,10 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forgotPasswordRequested, forgotPasswordStateReset } from '../../store/auth.actions';
+import { FormField } from '../../../../shared/components/form/form-field/form-field';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FormField],
   selector: 'app-forgot-password',
   styleUrl: './forgot-password.css',
   templateUrl: './forgot-password.html',

@@ -5,9 +5,10 @@ import { selectIsResettingPassword } from '../../store/auth.selectors';
 import { ActivatedRoute } from '@angular/router';
 import { toast } from 'ngx-sonner';
 import { resetPasswordRequested } from '../../store/auth.actions';
+import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PasswordField],
   selector: 'app-reset-password',
   templateUrl: './reset-password.html',
   host: { class: 'w-full max-w-md' },

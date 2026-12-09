@@ -5,9 +5,11 @@ import { selectCurrentUser, selectIsChangingEmail } from '../../store/auth.selec
 import { Store } from '@ngrx/store';
 import { changeEmailRequested } from '../../store/auth.actions';
 import { toast } from 'ngx-sonner';
+import { FormField } from '../../../../shared/components/form/form-field/form-field';
+import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 
 @Component({
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, FormField, PasswordField],
   selector: 'app-change-email',
   styleUrl: './change-email.css',
   templateUrl: './change-email.html',
