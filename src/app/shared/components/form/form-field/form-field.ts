@@ -16,7 +16,7 @@ export class FormField {
   readonly readOnly = input<boolean>(false);
   readonly control = input.required<FormControl<string>>();
   get errorMessage(): string | null {
-    return getValidationMessage(this.control().errors, this.label());
+    return getValidationMessage(this.control().errors, this.label(), this.errorMessages());
   }
   readonly errorMessages = input<Record<string, string>>({});
 }
