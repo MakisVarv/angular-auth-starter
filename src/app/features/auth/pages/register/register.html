@@ -15,6 +15,11 @@
   <app-password-field label="Confirm Password" [control]="registerForm.controls.confirm_password"
     inputId='confirm_password' placeholder='Confirm Password' />
 
+  @if( registerForm.hasError('password_mismatch') && registerForm.controls.confirm_password.touched){
+  <p role="alert" class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+    Passwords don't match!
+  </p>}
+
   @if( error && error.trim()!==''){
   <p role="alert" class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
     {{error}}

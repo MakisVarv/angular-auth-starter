@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { toast } from 'ngx-sonner';
 import { resetPasswordRequested } from '../../store/auth.actions';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
+import { passwordMatchValidator } from '../../../../shared/validators/password-match.validator';
 
 @Component({
   imports: [ReactiveFormsModule, PasswordField],
@@ -19,16 +20,19 @@ export class ResetPassword {
   private readonly store = inject(Store);
   title = 'Set a new password';
   readonly isResettingPassword = this.store.selectSignal(selectIsResettingPassword);
-  resetPasswordForm = new FormGroup({
-    new_password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8)],
-    }),
-    confirm_password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  });
+  resetPasswordForm = new FormGroup(
+    {
+      new_password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8)],
+      }),
+      confirm_password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    { validators: [passwordMatchValidator('password', 'confirm_password')] },
+  );
   onSubmit() {
     if (this.isResettingPassword()) {
       return;
@@ -47,12 +51,7 @@ export class ResetPassword {
       return;
     }
 
-    const { new_password, confirm_password } = this.resetPasswordForm.getRawValue();
-
-    if (new_password !== confirm_password) {
-      toast.error('Passwords do not match.');
-      return;
-    }
+    const { new_password } = this.resetPasswordForm.getRawValue();
 
     this.store.dispatch(
       resetPasswordRequested({

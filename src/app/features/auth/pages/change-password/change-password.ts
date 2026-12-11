@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { toast } from 'ngx-sonner';
 import { changePasswordRequested } from '../../store/auth.actions';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
+import { passwordMatchValidator } from '../../../../shared/validators/password-match.validator';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, PasswordField],
@@ -20,20 +21,23 @@ export class ChangePassword {
   readonly isChangingPassword = this.store.selectSignal(selectIsChangingPassword);
   back = '← Back to Profile';
   title = 'Change Password';
-  changePasswordForm = new FormGroup({
-    current_password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    new_password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8)],
-    }),
-    confirm_password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  });
+  changePasswordForm = new FormGroup(
+    {
+      current_password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      new_password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.minLength(8)],
+      }),
+      confirm_password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    { validators: [passwordMatchValidator('password', 'confirm_password')] },
+  );
   onSubmit() {
     if (this.isChangingPassword()) {
       return;
@@ -46,11 +50,8 @@ export class ChangePassword {
       return;
     }
     const formData = this.changePasswordForm.getRawValue();
-    const { current_password, new_password, confirm_password } = formData;
-    if (new_password !== confirm_password) {
-      toast.error("Password don't match!");
-      return;
-    }
+    const { current_password, new_password } = formData;
+
     if (new_password === current_password) {
       toast.error('Your new password must be different from your current password.');
       return;

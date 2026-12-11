@@ -1,3 +1,4 @@
+import { passwordMatchValidator } from './../../../../shared/validators/password-match.validator';
 import { Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -19,40 +20,40 @@ export class Register {
   title = 'Register';
   error = '';
 
-  registerForm = new FormGroup({
-    first_name: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, whitespaceValidator],
-    }),
-    last_name: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, whitespaceValidator],
-    }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    phone: new FormControl(''),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    confirm_password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-  });
+  registerForm = new FormGroup(
+    {
+      first_name: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, whitespaceValidator],
+      }),
+      last_name: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, whitespaceValidator],
+      }),
+      email: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.email],
+      }),
+      phone: new FormControl(''),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      confirm_password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    { validators: [passwordMatchValidator('password', 'confirm_password')] },
+  );
   onSubmit(): void {
     this.registerForm.markAllAsTouched();
 
     if (this.registerForm.invalid) {
       return;
     }
-    const { confirm_password, ...credentials } = this.registerForm.getRawValue();
-    if (credentials.password !== confirm_password) {
-      this.error = "Passwords don't match!";
-      return;
-    }
+    const credentials = this.registerForm.getRawValue();
+
     this.store.dispatch(registerRequested({ credentials }));
     this.error = '';
   }
