@@ -7,4 +7,9 @@ describe('whitespaceValidator', () => {
 
     expect(whitespaceValidator(control)).toBeNull();
   });
+  it('should reject whitespace-only strings', () => {
+    const control = new FormControl('   ');
+
+    expect(whitespaceValidator(control)).toEqual({ whitespace: true });
+  });
 });
