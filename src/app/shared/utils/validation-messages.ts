@@ -8,7 +8,9 @@ export function getValidationMessage(
   if (!errors) {
     return null;
   }
-
+  if (errors['whitespace']) {
+    return `${label} cannot contain only whitespace.`;
+  }
   if (errors['required']) {
     return customMessages['required'] ?? `${label} is required.`;
   }

@@ -8,6 +8,7 @@ import { updateProfileRequested, updateProfileSucceeded } from '../../store/auth
 import { Actions, ofType } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField } from '../../../../shared/components/form/form-field/form-field';
+import { whitespaceValidator } from '../../../../shared/validators/whitespace.validator';
 @Component({
   imports: [RouterLink, ReactiveFormsModule, FormField],
   selector: 'app-profile',
@@ -28,11 +29,11 @@ export class Profile {
   profileForm = new FormGroup({
     first_name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, whitespaceValidator],
     }),
     last_name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, whitespaceValidator],
     }),
     phone: new FormControl('', { nonNullable: true }),
   });

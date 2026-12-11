@@ -5,6 +5,7 @@ import { registerRequested } from '../../store/auth.actions';
 import { selectIsRegistering } from '../../store/auth.selectors';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 import { FormField } from '../../../../shared/components/form/form-field/form-field';
+import { whitespaceValidator } from '../../../../shared/validators/whitespace.validator';
 
 @Component({
   imports: [ReactiveFormsModule, PasswordField, FormField],
@@ -21,11 +22,11 @@ export class Register {
   registerForm = new FormGroup({
     first_name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, whitespaceValidator],
     }),
     last_name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, whitespaceValidator],
     }),
     email: new FormControl('', {
       nonNullable: true,
