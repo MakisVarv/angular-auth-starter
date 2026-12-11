@@ -52,7 +52,7 @@ export class Register {
     if (this.registerForm.invalid) {
       return;
     }
-    const credentials = this.registerForm.getRawValue();
+    const { confirm_password, ...credentials } = this.registerForm.getRawValue();
 
     this.store.dispatch(registerRequested({ credentials }));
     this.error = '';

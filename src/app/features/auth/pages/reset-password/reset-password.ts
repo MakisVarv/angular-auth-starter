@@ -31,7 +31,7 @@ export class ResetPassword {
         validators: [Validators.required],
       }),
     },
-    { validators: [passwordMatchValidator('password', 'confirm_password')] },
+    { validators: [passwordMatchValidator('new_password', 'confirm_password')] },
   );
   onSubmit() {
     if (this.isResettingPassword()) {
