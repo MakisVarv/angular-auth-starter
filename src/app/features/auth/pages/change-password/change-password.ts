@@ -7,6 +7,7 @@ import { toast } from 'ngx-sonner';
 import { changePasswordRequested } from '../../store/auth.actions';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 import { passwordMatchValidator } from '../../../../shared/validators/password-match.validator';
+import { passwordUnchangedValidator } from '../../../../shared/validators/password-unchanged.validator';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, PasswordField],
@@ -36,7 +37,12 @@ export class ChangePassword {
         validators: [Validators.required],
       }),
     },
-    { validators: [passwordMatchValidator('new_password', 'confirm_password')] },
+    {
+      validators: [
+        passwordMatchValidator('new_password', 'confirm_password'),
+        passwordUnchangedValidator('current_password', 'new_password'),
+      ],
+    },
   );
   onSubmit() {
     if (this.isChangingPassword()) {
@@ -52,10 +58,6 @@ export class ChangePassword {
     const formData = this.changePasswordForm.getRawValue();
     const { current_password, new_password } = formData;
 
-    if (new_password === current_password) {
-      toast.error('Your new password must be different from your current password.');
-      return;
-    }
     this.store.dispatch(changePasswordRequested({ data: { current_password, new_password } }));
   }
 }

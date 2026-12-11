@@ -52,6 +52,7 @@ export class Register {
     if (this.registerForm.invalid) {
       return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { confirm_password, ...credentials } = this.registerForm.getRawValue();
 
     this.store.dispatch(registerRequested({ credentials }));
