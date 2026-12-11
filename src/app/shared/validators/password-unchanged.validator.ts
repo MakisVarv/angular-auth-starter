@@ -15,7 +15,7 @@ export const passwordUnchangedValidator = (
       return null;
     }
 
-    if (password.value == newPassword.value) {
+    if (password.value === newPassword.value) {
       return { password_unchanged: true };
     }
     return null;

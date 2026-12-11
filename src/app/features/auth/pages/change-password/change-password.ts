@@ -3,7 +3,6 @@ import { selectCurrentUser, selectIsChangingPassword } from '../../store/auth.se
 import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { toast } from 'ngx-sonner';
 import { changePasswordRequested } from '../../store/auth.actions';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 import { passwordMatchValidator } from '../../../../shared/validators/password-match.validator';
