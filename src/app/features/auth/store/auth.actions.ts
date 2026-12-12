@@ -65,7 +65,7 @@ export const restoreSessionRequested = createAction('[Auth] Restore Session Requ
 export const restoreSessionFailed = createAction('[Auth] Restore Session Failed');
 export const logoutSucceeded = createAction('[Auth] Logout Succeeded');
 export const logoutRequested = createAction('[Auth] Logout Requested');
-export const logoutFailed = createAction('[Auth] Logout Failed');
+export const logoutFailed = createAction('[Auth] Logout Failed', props<{ message: string }>());
 export const logoutAllSucceeded = createAction('[Auth] Logout All Succeeded');
 export const logoutAllRequested = createAction(
   '[Auth] Logout All Requested',
@@ -83,7 +83,10 @@ export const forgotPasswordRequested = createAction(
   '[Auth] Forgot password Requested',
   props<{ email: string }>(),
 );
-export const forgotPasswordFailed = createAction('[Auth] Forgot password Failed');
+export const forgotPasswordFailed = createAction(
+  '[Auth] Forgot password Failed',
+  props<{ message: string }>(),
+);
 export const forgotPasswordStateReset = createAction('[Auth] Forgot password State reset');
 export const resetPasswordRequested = createAction(
   '[Auth] Reset password Requested',

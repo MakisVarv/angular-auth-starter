@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
@@ -44,6 +45,64 @@ import { Router } from '@angular/router';
 import { getAuthenticatedDestination } from '../navigation';
 import { getApiErrorMessage } from '../../../shared/api/api-error.utils';
 
+export const sessionInvalidatedEffect = createEffect(
+  (actions$ = inject(Actions), tokenService = inject(Token)) =>
+    actions$.pipe(
+      ofType(sessionInvalidated),
+      tap(() => tokenService.clearToken()),
+    ),
+  { functional: true, dispatch: false },
+);
+export const restoreSessionEffect = createEffect(
+  (
+    actions$ = inject(Actions),
+    tokenRefresh = inject(TokenRefresh),
+    tokenService = inject(Token),
+    authService = inject(Auth),
+  ) =>
+    actions$.pipe(
+      ofType(restoreSessionRequested),
+      exhaustMap(() =>
+        tokenRefresh.refreshAccessToken().pipe(
+          switchMap((response) => {
+            if (response === null) {
+              tokenService.clearToken();
+              return of(restoreSessionFailed());
+            }
+
+            tokenService.setToken(response.access_token);
+            return authService
+              .getCurrentUser()
+              .pipe(map((user) => restoreSessionSucceeded({ user })));
+          }),
+          catchError(() => {
+            tokenService.clearToken();
+            return of(restoreSessionFailed());
+          }),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const securityOperationSuccessEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(changeEmailSucceeded, changePasswordSucceeded, logoutAllSucceeded),
+      map(() => sessionInvalidated()),
+    ),
+  { functional: true },
+);
+export const sessionExpiredNavigationEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router)) =>
+    actions$.pipe(
+      ofType(sessionExpired, sessionInvalidated),
+      tap(() => {
+        router.navigateByUrl('/login');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
 export const loginEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth), tokenService = inject(Token)) =>
     actions$.pipe(
@@ -65,36 +124,6 @@ export const loginEffect = createEffect(
     ),
   { functional: true },
 );
-export const loginFailToastEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(loginFailed),
-      tap(({ message }) => {
-        toast.error(message);
-      }),
-    ),
-  { functional: true, dispatch: false },
-);
-export const updateProfileFailToastEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(updateProfileFailed),
-      tap(({ message }) => {
-        toast.error(message);
-      }),
-    ),
-  { functional: true, dispatch: false },
-);
-export const updateProfileSuccessToastEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(updateProfileSucceeded),
-      tap(() => {
-        toast.success('Profile updated successfully!');
-      }),
-    ),
-  { functional: true, dispatch: false },
-);
 export const loginSuccessNavigationEffect = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
@@ -106,47 +135,16 @@ export const loginSuccessNavigationEffect = createEffect(
     ),
   { functional: true, dispatch: false },
 );
-export const updateProfileEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth)) =>
+export const loginFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
     actions$.pipe(
-      ofType(updateProfileRequested),
-
-      exhaustMap(({ data }) =>
-        authService.updateProfile(data).pipe(
-          map((response) => updateProfileSucceeded({ user: response })),
-
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(updateProfileFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
-);
-
-export const logoutSuccessNavigationEffect = createEffect(
-  (actions$ = inject(Actions), router = inject(Router)) =>
-    actions$.pipe(
-      ofType(logoutSucceeded),
-      tap(() => {
-        router.navigateByUrl('/login');
+      ofType(loginFailed),
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
 );
-
-export const sessionExpiredNavigationEffect = createEffect(
-  (actions$ = inject(Actions), router = inject(Router)) =>
-    actions$.pipe(
-      ofType(sessionExpired, sessionInvalidated),
-      tap(() => {
-        router.navigateByUrl('/login');
-      }),
-    ),
-  { functional: true, dispatch: false },
-);
-
 export const registerEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth)) =>
     actions$.pipe(
@@ -184,6 +182,130 @@ export const registerFailToastEffect = createEffect(
     ),
   { functional: true, dispatch: false },
 );
+export const logoutEffect = createEffect(
+  (
+    actions$ = inject(Actions),
+    tokenService = inject(Token),
+    tokenRefresh = inject(TokenRefresh),
+    authService = inject(Auth),
+  ) =>
+    actions$.pipe(
+      ofType(logoutRequested),
+      exhaustMap(() =>
+        tokenRefresh.waitForActiveRefresh().pipe(
+          switchMap(() =>
+            authService.logout().pipe(
+              tap(() => tokenService.clearToken()),
+              map(() => logoutSucceeded()),
+              catchError((error) => {
+                const message = getApiErrorMessage(error);
+                return of(logoutFailed({ message }));
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const logoutSuccessNavigationEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router)) =>
+    actions$.pipe(
+      ofType(logoutSucceeded),
+      tap(() => {
+        router.navigateByUrl('/login');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
+export const logoutFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(logoutFailed),
+      tap(({ message }) => {
+        toast.error(message);
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const logoutAllEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(logoutAllRequested),
+      exhaustMap(({ current_password }) =>
+        authService.reauthenticate(current_password).pipe(
+          switchMap((response) => authService.logoutAll(response.access_token)),
+          map(() => logoutAllSucceeded()),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(logoutAllFailed({ message }));
+          }),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const logoutAllFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(logoutAllFailed),
+      tap(({ message }) => {
+        toast.error(message);
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const logoutAllSuccessToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(logoutAllSucceeded),
+      tap(() => {
+        toast.success('Logged out from all sessions successfully!');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
+export const updateProfileEffect = createEffect(
+  (actions$ = inject(Actions), authService = inject(Auth)) =>
+    actions$.pipe(
+      ofType(updateProfileRequested),
+
+      exhaustMap(({ data }) =>
+        authService.updateProfile(data).pipe(
+          map((response) => updateProfileSucceeded({ user: response })),
+
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(updateProfileFailed({ message }));
+          }),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+export const updateProfileFailToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(updateProfileFailed),
+      tap(({ message }) => {
+        toast.error(message);
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+export const updateProfileSuccessToastEffect = createEffect(
+  (actions$ = inject(Actions)) =>
+    actions$.pipe(
+      ofType(updateProfileSucceeded),
+      tap(() => {
+        toast.success('Profile updated successfully!');
+      }),
+    ),
+  { functional: true, dispatch: false },
+);
+
 export const changeEmailEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth)) =>
     actions$.pipe(
@@ -263,67 +385,6 @@ export const changePasswordSuccessToastEffect = createEffect(
   { functional: true, dispatch: false },
 );
 
-export const logoutEffect = createEffect(
-  (
-    actions$ = inject(Actions),
-    tokenService = inject(Token),
-    tokenRefresh = inject(TokenRefresh),
-    authService = inject(Auth),
-  ) =>
-    actions$.pipe(
-      ofType(logoutRequested),
-      exhaustMap(() =>
-        tokenRefresh.waitForActiveRefresh().pipe(
-          switchMap(() =>
-            authService.logout().pipe(
-              tap(() => tokenService.clearToken()),
-              map(() => logoutSucceeded()),
-              catchError(() => of(logoutFailed())),
-            ),
-          ),
-        ),
-      ),
-    ),
-  { functional: true },
-);
-
-export const logoutAllEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth)) =>
-    actions$.pipe(
-      ofType(logoutAllRequested),
-      exhaustMap(({ current_password }) =>
-        authService.reauthenticate(current_password).pipe(
-          switchMap((response) => authService.logoutAll(response.access_token)),
-          map(() => logoutAllSucceeded()),
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(logoutAllFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
-);
-export const logoutAllFailToastEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(logoutAllFailed),
-      tap(({ message }) => {
-        toast.error(message);
-      }),
-    ),
-  { functional: true, dispatch: false },
-);
-export const logoutAllSuccessToastEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(logoutAllSucceeded),
-      tap(() => {
-        toast.success('Logged out from all sessions successfully!');
-      }),
-    ),
-  { functional: true, dispatch: false },
-);
 export const forgotPasswordEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth)) =>
     actions$.pipe(
@@ -331,7 +392,19 @@ export const forgotPasswordEffect = createEffect(
       exhaustMap(({ email }) =>
         authService.forgotPassword(email).pipe(
           map((response) => forgotPasswordSucceeded(response)),
-          catchError(() => of(forgotPasswordFailed())),
+          catchError((error) => {
+            let message = 'Unable to send password reset instructions. Please try again.';
+            if (error instanceof HttpErrorResponse) {
+              if (
+                error.status === 0 ||
+                error.status === 429 ||
+                (error.status >= 500 && error.status < 600)
+              ) {
+                message = getApiErrorMessage(error);
+              }
+            }
+            return of(forgotPasswordFailed({ message }));
+          }),
         ),
       ),
     ),
@@ -341,8 +414,8 @@ export const forgotPasswordFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(forgotPasswordFailed),
-      tap(() => {
-        toast.error('Unable to send password reset instructions. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
@@ -367,8 +440,8 @@ export const resetPasswordFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(resetPasswordFailed),
-      tap(() => {
-        toast.error('Unable to reset your password. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
@@ -392,51 +465,4 @@ export const resetPasswordSuccessNavigationEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
-);
-export const sessionInvalidatedEffect = createEffect(
-  (actions$ = inject(Actions), tokenService = inject(Token)) =>
-    actions$.pipe(
-      ofType(sessionInvalidated),
-      tap(() => tokenService.clearToken()),
-    ),
-  { functional: true, dispatch: false },
-);
-export const restoreSessionEffect = createEffect(
-  (
-    actions$ = inject(Actions),
-    tokenRefresh = inject(TokenRefresh),
-    tokenService = inject(Token),
-    authService = inject(Auth),
-  ) =>
-    actions$.pipe(
-      ofType(restoreSessionRequested),
-      exhaustMap(() =>
-        tokenRefresh.refreshAccessToken().pipe(
-          switchMap((response) => {
-            if (response === null) {
-              tokenService.clearToken();
-              return of(restoreSessionFailed());
-            }
-
-            tokenService.setToken(response.access_token);
-            return authService
-              .getCurrentUser()
-              .pipe(map((user) => restoreSessionSucceeded({ user })));
-          }),
-          catchError(() => {
-            tokenService.clearToken();
-            return of(restoreSessionFailed());
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
-);
-export const securityOperationSuccessEffect = createEffect(
-  (actions$ = inject(Actions)) =>
-    actions$.pipe(
-      ofType(changeEmailSucceeded, changePasswordSucceeded, logoutAllSucceeded),
-      map(() => sessionInvalidated()),
-    ),
-  { functional: true },
 );
