@@ -69,8 +69,8 @@ export const loginFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(loginFailed),
-      tap(() => {
-        toast.error('Login failed. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
@@ -79,8 +79,8 @@ export const updateProfileFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(updateProfileFailed),
-      tap(() => {
-        toast.error('Update profile failed. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
@@ -178,8 +178,8 @@ export const registerFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(registerFailed),
-      tap(() => {
-        toast.error('Registration failed. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
@@ -205,8 +205,8 @@ export const changeEmailFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(changeEmailFailed),
-      tap(() => {
-        toast.error('Changing email failed. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
@@ -246,8 +246,8 @@ export const changePasswordFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(changePasswordFailed),
-      tap(() => {
-        toast.error('Changing Password failed. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
@@ -308,8 +308,8 @@ export const logoutAllFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
       ofType(logoutAllFailed),
-      tap(() => {
-        toast.error('Could not logout from all sessions. Please try again.');
+      tap(({ message }) => {
+        toast.error(message);
       }),
     ),
   { functional: true, dispatch: false },
