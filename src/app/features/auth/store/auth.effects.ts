@@ -42,6 +42,7 @@ import { Token } from '../services/token';
 import { TokenRefresh } from '../services/token-refresh';
 import { Router } from '@angular/router';
 import { getAuthenticatedDestination } from '../navigation';
+import { getApiErrorMessage } from '../../../shared/api/api-error.utils';
 
 export const loginEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(Auth), tokenService = inject(Token)) =>
@@ -55,7 +56,10 @@ export const loginEffect = createEffect(
           }),
           map((response) => loginSucceeded({ user: response.user })),
 
-          catchError(() => of(loginFailed())),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(loginFailed({ message }));
+          }),
         ),
       ),
     ),
@@ -111,7 +115,10 @@ export const updateProfileEffect = createEffect(
         authService.updateProfile(data).pipe(
           map((response) => updateProfileSucceeded({ user: response })),
 
-          catchError(() => of(updateProfileFailed())),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(updateProfileFailed({ message }));
+          }),
         ),
       ),
     ),
@@ -148,7 +155,10 @@ export const registerEffect = createEffect(
       exhaustMap(({ credentials }) =>
         authService.register(credentials).pipe(
           map((response) => registerSucceeded({ user: response })),
-          catchError(() => of(registerFailed())),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(registerFailed({ message }));
+          }),
         ),
       ),
     ),
@@ -182,7 +192,10 @@ export const changeEmailEffect = createEffect(
         authService.reauthenticate(data.current_password).pipe(
           switchMap((response) => authService.changeEmail(response.access_token, data.email)),
           map((response) => changeEmailSucceeded({ message: response.message })),
-          catchError(() => of(changeEmailFailed())),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(changeEmailFailed({ message }));
+          }),
         ),
       ),
     ),
@@ -219,7 +232,10 @@ export const changePasswordEffect = createEffect(
             authService.changePassword(response.access_token, data.new_password),
           ),
           map((response) => changePasswordSucceeded({ message: response.message })),
-          catchError(() => of(changePasswordFailed())),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(changePasswordFailed({ message }));
+          }),
         ),
       ),
     ),
@@ -279,7 +295,10 @@ export const logoutAllEffect = createEffect(
         authService.reauthenticate(current_password).pipe(
           switchMap((response) => authService.logoutAll(response.access_token)),
           map(() => logoutAllSucceeded()),
-          catchError(() => of(logoutAllFailed())),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(logoutAllFailed({ message }));
+          }),
         ),
       ),
     ),
@@ -335,7 +354,10 @@ export const resetPasswordEffect = createEffect(
       exhaustMap(({ data }) =>
         authService.resetPassword(data.token, data.new_password).pipe(
           map((response) => resetPasswordSucceeded(response)),
-          catchError(() => of(resetPasswordFailed())),
+          catchError((error) => {
+            const message = getApiErrorMessage(error);
+            return of(resetPasswordFailed({ message }));
+          }),
         ),
       ),
     ),

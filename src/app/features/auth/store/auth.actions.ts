@@ -14,7 +14,7 @@ export const loginRequested = createAction(
   '[Auth] Login Requested',
   props<{ credentials: LoginCredentials }>(),
 );
-export const loginFailed = createAction('[Auth] Login Failed');
+export const loginFailed = createAction('[Auth] Login Failed', props<{ message: string }>());
 export const updateProfileSucceeded = createAction(
   '[Auth] Update Profile Succeeded',
   props<{ user: User }>(),
@@ -23,13 +23,16 @@ export const updateProfileRequested = createAction(
   '[Auth] Update Profile Requested',
   props<{ data: UpdateProfileData }>(),
 );
-export const updateProfileFailed = createAction('[Auth] Update Profile Failed');
+export const updateProfileFailed = createAction(
+  '[Auth] Update Profile Failed',
+  props<{ message: string }>(),
+);
 export const registerSucceeded = createAction('[Auth] Register Succeeded', props<{ user: User }>());
 export const registerRequested = createAction(
   '[Auth] Register Requested',
   props<{ credentials: RegisterCredentials }>(),
 );
-export const registerFailed = createAction('[Auth] Register Failed');
+export const registerFailed = createAction('[Auth] Register Failed', props<{ message: string }>());
 export const changeEmailSucceeded = createAction(
   '[Auth] Change email Succeeded',
   props<{ message: string }>(),
@@ -38,7 +41,10 @@ export const changeEmailRequested = createAction(
   '[Auth] Change email Requested',
   props<{ data: ChangeEmailData }>(),
 );
-export const changeEmailFailed = createAction('[Auth] Change email Failed');
+export const changeEmailFailed = createAction(
+  '[Auth] Change email Failed',
+  props<{ message: string }>(),
+);
 export const changePasswordSucceeded = createAction(
   '[Auth] Change Password Succeeded',
   props<{ message: string }>(),
@@ -47,7 +53,10 @@ export const changePasswordRequested = createAction(
   '[Auth] Change Password Requested',
   props<{ data: ChangePasswordData }>(),
 );
-export const changePasswordFailed = createAction('[Auth] Change Password Failed');
+export const changePasswordFailed = createAction(
+  '[Auth] Change Password Failed',
+  props<{ message: string }>(),
+);
 export const restoreSessionSucceeded = createAction(
   '[Auth] Restore Session Succeeded',
   props<{ user: User }>(),
@@ -62,7 +71,10 @@ export const logoutAllRequested = createAction(
   '[Auth] Logout All Requested',
   props<{ current_password: string }>(),
 );
-export const logoutAllFailed = createAction('[Auth] Logout All Failed');
+export const logoutAllFailed = createAction(
+  '[Auth] Logout All Failed',
+  props<{ message: string }>(),
+);
 export const forgotPasswordSucceeded = createAction(
   '[Auth] Forgot password Succeeded',
   props<{ message: string }>(),
@@ -77,7 +89,10 @@ export const resetPasswordRequested = createAction(
   '[Auth] Reset password Requested',
   props<{ data: ResetPasswordData }>(),
 );
-export const resetPasswordFailed = createAction('[Auth] Reset password Failed');
+export const resetPasswordFailed = createAction(
+  '[Auth] Reset password Failed',
+  props<{ message: string }>(),
+);
 export const resetPasswordSucceeded = createAction(
   '[Auth] Reset password Succeeded',
   props<{ message: string }>(),
