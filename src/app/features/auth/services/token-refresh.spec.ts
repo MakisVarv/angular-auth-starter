@@ -5,18 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { firstValueFrom } from 'rxjs';
 import { TokenRefresh } from './token-refresh';
 import { environment } from '../../../../environments/environment';
+import { Token } from './token';
 
 describe('TokenRefresh', () => {
   let service: TokenRefresh;
   let httpTesting: HttpTestingController;
-
+  let tokenService: Token;
   const refreshUrl = `${environment.apiUrl}/auth/refresh`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [TokenRefresh, provideHttpClient(), provideHttpClientTesting()],
+      providers: [Token, TokenRefresh, provideHttpClient(), provideHttpClientTesting()],
     });
 
+    tokenService = TestBed.inject(Token);
     service = TestBed.inject(TokenRefresh);
     httpTesting = TestBed.inject(HttpTestingController);
 
@@ -190,5 +192,108 @@ describe('TokenRefresh', () => {
     expect(next).toHaveBeenCalledExactlyOnceWith(undefined);
     expect(complete).toHaveBeenCalledTimes(1);
     expect(error).not.toHaveBeenCalled();
+  });
+  it('should not share an older session refresh response with a newer session', async () => {
+    tokenService.startSession('session-a-token');
+
+    service.refreshAccessToken().subscribe({
+      error: vi.fn(),
+    });
+
+    const oldRequest = httpTesting.expectOne(refreshUrl);
+
+    tokenService.clearToken();
+    tokenService.startSession('session-b-token');
+
+    document.cookie = 'csrf_refresh_token=session-b-csrf; path=/';
+
+    const newSessionNext = vi.fn();
+    const newSessionError = vi.fn();
+
+    const subscription = service.refreshAccessToken().subscribe({
+      next: newSessionNext,
+      error: newSessionError,
+    });
+
+    // Do not start a parallel refresh while the old one is pending.
+    httpTesting.expectNone(refreshUrl);
+
+    oldRequest.flush({
+      access_token: 'session-a-refreshed-token',
+    });
+
+    // Session B must not consume Session A's response.
+    expect(newSessionNext).not.toHaveBeenCalled();
+
+    expect(newSessionError).not.toHaveBeenCalledWith(expect.objectContaining({ status: 401 }));
+
+    // Session B must now be able to refresh independently.
+    const result = firstValueFrom(service.refreshAccessToken());
+
+    const newRequest = httpTesting.expectOne(refreshUrl);
+
+    expect(newRequest.request.headers.get('X-CSRF-TOKEN')).toBe('session-b-csrf');
+
+    const response = {
+      access_token: 'session-b-refreshed-token',
+    };
+
+    newRequest.flush(response);
+
+    expect(await result).toEqual(response);
+
+    expect(subscription.closed).toBe(true);
+  });
+  it('should not propagate an older session refresh failure to a newer session', async () => {
+    tokenService.startSession('session-a-token');
+
+    service.refreshAccessToken().subscribe({
+      error: vi.fn(),
+    });
+
+    const oldRequest = httpTesting.expectOne(refreshUrl);
+
+    tokenService.clearToken();
+    tokenService.startSession('session-b-token');
+
+    document.cookie = 'csrf_refresh_token=session-b-csrf; path=/';
+
+    const newSessionNext = vi.fn();
+    const newSessionError = vi.fn();
+
+    const subscription = service.refreshAccessToken().subscribe({
+      next: newSessionNext,
+      error: newSessionError,
+    });
+
+    httpTesting.expectNone(refreshUrl);
+
+    oldRequest.flush(
+      { message: 'Invalid refresh token.' },
+      {
+        status: 401,
+        statusText: 'Unauthorized',
+      },
+    );
+
+    expect(newSessionNext).not.toHaveBeenCalled();
+
+    expect(newSessionError).not.toHaveBeenCalledWith(expect.objectContaining({ status: 401 }));
+
+    // Verify that the new session can share its own refresh operation.
+    const first = firstValueFrom(service.refreshAccessToken());
+    const second = firstValueFrom(service.refreshAccessToken());
+
+    const newRequest = httpTesting.expectOne(refreshUrl);
+
+    const response = {
+      access_token: 'session-b-refreshed-token',
+    };
+
+    newRequest.flush(response);
+
+    expect(await Promise.all([first, second])).toEqual([response, response]);
+
+    expect(subscription.closed).toBe(true);
   });
 });
