@@ -13,11 +13,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = tokenService.getToken();
   const tokenRefresh = inject(TokenRefresh);
   const store = inject(Store);
-
+  const sessionGeneration = tokenService.getSessionGeneration();
   const isLoggingOut = store.selectSignal(selectIsLoggingOut);
 
   function clearSession() {
-    if (tokenService.getToken() === null) {
+    if (
+      tokenService.getToken() === null ||
+      tokenService.getSessionGeneration() !== sessionGeneration
+    ) {
       return;
     }
 
@@ -62,8 +65,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         }
 
         const currentToken = tokenService.getToken();
-
-        if (currentToken === null) {
+        if (currentToken === null || tokenService.getSessionGeneration() !== sessionGeneration) {
           return throwError(() => error);
         }
 
@@ -86,6 +88,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             return throwError(() => refreshError);
           }),
           switchMap((response) => {
+            if (
+              tokenService.getToken() === null ||
+              tokenService.getSessionGeneration() !== sessionGeneration
+            ) {
+              return throwError(() => error);
+            }
+
             if (response === null) {
               clearSession();
               return throwError(() => error);
