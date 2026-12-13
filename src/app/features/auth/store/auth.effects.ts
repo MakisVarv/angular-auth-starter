@@ -70,7 +70,7 @@ export const restoreSessionEffect = createEffect(
               return of(restoreSessionFailed());
             }
 
-            tokenService.setToken(response.access_token);
+            tokenService.startSession(response.access_token);
             return authService
               .getCurrentUser()
               .pipe(map((user) => restoreSessionSucceeded({ user })));
@@ -111,7 +111,7 @@ export const loginEffect = createEffect(
       exhaustMap(({ credentials }) =>
         authService.login(credentials).pipe(
           tap((response) => {
-            tokenService.setToken(response.access_token);
+            tokenService.startSession(response.access_token);
           }),
           map((response) => loginSucceeded({ user: response.user })),
 
