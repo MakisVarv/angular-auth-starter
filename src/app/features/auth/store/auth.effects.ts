@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, map, of, switchMap } from 'rxjs';
 import { toast } from 'ngx-sonner';
 import { tap } from 'rxjs';
 import { Auth } from '../services/auth';
@@ -191,20 +191,34 @@ export const logoutEffect = createEffect(
   ) =>
     actions$.pipe(
       ofType(logoutRequested),
-      exhaustMap(() =>
-        tokenRefresh.waitForActiveRefresh().pipe(
-          switchMap(() =>
-            authService.logout().pipe(
-              tap(() => tokenService.clearToken()),
-              map(() => logoutSucceeded()),
+      exhaustMap(() => {
+        const sessionGeneration = tokenService.getSessionGeneration();
+        return tokenRefresh.waitForActiveRefresh().pipe(
+          switchMap(() => {
+            if (tokenService.getSessionGeneration() !== sessionGeneration) {
+              return EMPTY;
+            }
+            return authService.logout().pipe(
+              switchMap(() => {
+                if (tokenService.getSessionGeneration() !== sessionGeneration) {
+                  return EMPTY;
+                }
+
+                tokenService.clearToken();
+                return of(logoutSucceeded());
+              }),
               catchError((error) => {
+                if (tokenService.getSessionGeneration() !== sessionGeneration) {
+                  return EMPTY;
+                }
+
                 const message = getApiErrorMessage(error);
                 return of(logoutFailed({ message }));
               }),
-            ),
-          ),
-        ),
-      ),
+            );
+          }),
+        );
+      }),
     ),
   { functional: true },
 );
