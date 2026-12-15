@@ -62,25 +62,40 @@ export const restoreSessionEffect = createEffect(
   ) =>
     actions$.pipe(
       ofType(restoreSessionRequested),
-      exhaustMap(() =>
-        tokenRefresh.refreshAccessToken().pipe(
+      exhaustMap(() => {
+        let sessionGeneration = tokenService.getSessionGeneration();
+        return tokenRefresh.refreshAccessToken().pipe(
           switchMap((response) => {
+            if (tokenService.getSessionGeneration() !== sessionGeneration) {
+              return EMPTY;
+            }
             if (response === null) {
               tokenService.clearToken();
               return of(restoreSessionFailed());
             }
 
             tokenService.startSession(response.access_token);
-            return authService
-              .getCurrentUser()
-              .pipe(map((user) => restoreSessionSucceeded({ user })));
+            sessionGeneration = tokenService.getSessionGeneration();
+            return authService.getCurrentUser().pipe(
+              switchMap((user) => {
+                if (tokenService.getSessionGeneration() !== sessionGeneration) {
+                  return EMPTY;
+                }
+
+                return of(restoreSessionSucceeded({ user }));
+              }),
+            );
           }),
           catchError(() => {
+            if (tokenService.getSessionGeneration() !== sessionGeneration) {
+              return EMPTY;
+            }
+
             tokenService.clearToken();
             return of(restoreSessionFailed());
           }),
-        ),
-      ),
+        );
+      }),
     ),
   { functional: true },
 );
