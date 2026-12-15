@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { loginRequested } from '../../store/auth.actions';
 import { selectIsLoggingIn } from '../../store/auth.selectors';
 import { RouterLink } from '@angular/router';
 import { FormField } from '../../../../shared/components/form/form-field/form-field';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
+import { AuthFacade } from '../../services/auth-facade';
 @Component({
   imports: [ReactiveFormsModule, RouterLink, FormField, PasswordField],
   selector: 'app-login',
@@ -14,6 +14,7 @@ import { PasswordField } from '../../../../shared/components/form/password-field
 })
 export class Login {
   private readonly store = inject(Store);
+  private readonly authFacade = inject(AuthFacade);
   readonly isLoggingIn = this.store.selectSignal(selectIsLoggingIn);
   title = 'Login';
 
@@ -36,6 +37,6 @@ export class Login {
 
     const credentials = this.loginForm.getRawValue();
 
-    this.store.dispatch(loginRequested({ credentials }));
+    this.authFacade.login(credentials);
   }
 }

@@ -3,17 +3,13 @@ import { User } from '../../users/types';
 import {
   ChangeEmailData,
   ChangePasswordData,
-  LoginCredentials,
   RegisterCredentials,
   ResetPasswordData,
   UpdateProfileData,
 } from '../types';
 
 export const loginSucceeded = createAction('[Auth] Login Succeeded', props<{ user: User }>());
-export const loginRequested = createAction(
-  '[Auth] Login Requested',
-  props<{ credentials: LoginCredentials }>(),
-);
+export const loginRequested = createAction('[Auth] Login Requested');
 export const loginFailed = createAction('[Auth] Login Failed', props<{ message: string }>());
 export const updateProfileSucceeded = createAction(
   '[Auth] Update Profile Succeeded',

@@ -13,7 +13,6 @@ import {
   changePasswordSuccessToastEffect,
   forgotPasswordEffect,
   forgotPasswordFailToastEffect,
-  loginEffect,
   loginFailToastEffect,
   loginSuccessNavigationEffect,
   logoutAllEffect,
@@ -46,7 +45,6 @@ export const appConfig: ApplicationConfig = {
     provideStore(),
     provideState('auth', authReducer),
     provideEffects({
-      loginEffect,
       registerEffect,
       logoutEffect,
       restoreSessionEffect,

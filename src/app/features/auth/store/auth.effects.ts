@@ -117,28 +117,6 @@ export const sessionExpiredNavigationEffect = createEffect(
     ),
   { functional: true, dispatch: false },
 );
-
-export const loginEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth), tokenService = inject(Token)) =>
-    actions$.pipe(
-      ofType(loginRequested),
-
-      exhaustMap(({ credentials }) =>
-        authService.login(credentials).pipe(
-          tap((response) => {
-            tokenService.startSession(response.access_token);
-          }),
-          map((response) => loginSucceeded({ user: response.user })),
-
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(loginFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
-);
 export const loginSuccessNavigationEffect = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
