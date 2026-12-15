@@ -7,6 +7,7 @@ import { changeEmailRequested } from '../../store/auth.actions';
 import { toast } from 'ngx-sonner';
 import { FormField } from '../../../../shared/components/form/form-field/form-field';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
+import { AuthFacade } from '../../services/auth-facade';
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule, FormField, PasswordField],
@@ -18,6 +19,7 @@ import { PasswordField } from '../../../../shared/components/form/password-field
 export class ChangeEmail {
   private readonly store = inject(Store);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
+  private readonly authFacade = inject(AuthFacade);
   readonly isChangingEmail = this.store.selectSignal(selectIsChangingEmail);
   back = '← Back to Profile';
   title = 'Change Email';
@@ -48,6 +50,6 @@ export class ChangeEmail {
       toast.error('Please enter a different email address.');
       return;
     }
-    this.store.dispatch(changeEmailRequested({ data }));
+    this.authFacade.changeEmail(data);
   }
 }

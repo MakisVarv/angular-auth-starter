@@ -1,9 +1,15 @@
 import { inject, Service } from '@angular/core';
 import { Auth } from './auth';
 import { Store } from '@ngrx/store';
-import { ChangePasswordData, LoginCredentials, RegisterCredentials } from '../types';
+import {
+  ChangeEmailData,
+  ChangePasswordData,
+  LoginCredentials,
+  RegisterCredentials,
+} from '../types';
 import { Token } from './token';
 import {
+  selectIsChangingEmail,
   selectIsChangingPassword,
   selectIsLoggingIn,
   selectIsRegistering,
@@ -19,6 +25,9 @@ import {
   changePasswordRequested,
   changePasswordFailed,
   changePasswordSucceeded,
+  changeEmailRequested,
+  changeEmailFailed,
+  changeEmailSucceeded,
 } from '../store/auth.actions';
 import { switchMap } from 'rxjs';
 
@@ -30,6 +39,7 @@ export class AuthFacade {
   private readonly isLoggingIn = this.store.selectSignal(selectIsLoggingIn);
   private readonly isRegistering = this.store.selectSignal(selectIsRegistering);
   private readonly isChangingPassword = this.store.selectSignal(selectIsChangingPassword);
+  private readonly isChangingEmail = this.store.selectSignal(selectIsChangingEmail);
   login(credentials: LoginCredentials): void {
     if (this.isLoggingIn()) {
       return;
@@ -77,6 +87,27 @@ export class AuthFacade {
         error: (error: unknown) => {
           const message = getApiErrorMessage(error);
           this.store.dispatch(changePasswordFailed({ message }));
+        },
+      });
+  }
+  changeEmail(data: ChangeEmailData): void {
+    if (this.isChangingEmail()) {
+      return;
+    }
+    this.store.dispatch(changeEmailRequested());
+    this.authService
+      .reauthenticate(data.current_password)
+      .pipe(
+        switchMap((response) => {
+          return this.authService.changeEmail(response.access_token, data.email);
+        }),
+      )
+      .subscribe({
+        next: (response) =>
+          this.store.dispatch(changeEmailSucceeded({ message: response.message })),
+        error: (error: unknown) => {
+          const message = getApiErrorMessage(error);
+          this.store.dispatch(changeEmailFailed({ message }));
         },
       });
   }

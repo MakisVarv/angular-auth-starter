@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { User } from '../../users/types';
-import { ChangeEmailData, ResetPasswordData, UpdateProfileData } from '../types';
+import {  ResetPasswordData, UpdateProfileData } from '../types';
 
 export const loginSucceeded = createAction('[Auth] Login Succeeded', props<{ user: User }>());
 export const loginRequested = createAction('[Auth] Login Requested');
@@ -24,10 +24,7 @@ export const changeEmailSucceeded = createAction(
   '[Auth] Change email Succeeded',
   props<{ message: string }>(),
 );
-export const changeEmailRequested = createAction(
-  '[Auth] Change email Requested',
-  props<{ data: ChangeEmailData }>(),
-);
+export const changeEmailRequested = createAction('[Auth] Change email Requested');
 export const changeEmailFailed = createAction(
   '[Auth] Change email Failed',
   props<{ message: string }>(),

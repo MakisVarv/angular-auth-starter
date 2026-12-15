@@ -5,7 +5,6 @@ import { provideState, provideStore } from '@ngrx/store';
 import { authReducer } from './features/auth/store/auth.reducer';
 import { provideEffects } from '@ngrx/effects';
 import {
-  changeEmailEffect,
   changeEmailFailToastEffect,
   changeEmailSuccessToastEffect,
   changePasswordFailToastEffect,
@@ -47,7 +46,7 @@ export const appConfig: ApplicationConfig = {
       restoreSessionEffect,
       loginFailToastEffect,
       updateProfileEffect,
-      changeEmailEffect,
+
       sessionInvalidatedEffect,
       changeEmailFailToastEffect,
       changeEmailSuccessToastEffect,

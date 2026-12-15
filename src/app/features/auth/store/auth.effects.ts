@@ -7,7 +7,6 @@ import { tap } from 'rxjs';
 import { Auth } from '../services/auth';
 import {
   changeEmailFailed,
-  changeEmailRequested,
   changeEmailSucceeded,
   changePasswordFailed,
   changePasswordSucceeded,
@@ -293,23 +292,6 @@ export const updateProfileSuccessToastEffect = createEffect(
   { functional: true, dispatch: false },
 );
 
-export const changeEmailEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth)) =>
-    actions$.pipe(
-      ofType(changeEmailRequested),
-      exhaustMap(({ data }) =>
-        authService.reauthenticate(data.current_password).pipe(
-          switchMap((response) => authService.changeEmail(response.access_token, data.email)),
-          map((response) => changeEmailSucceeded({ message: response.message })),
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(changeEmailFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
-);
 export const changeEmailFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
