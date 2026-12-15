@@ -3,10 +3,10 @@ import { selectCurrentUser, selectIsChangingPassword } from '../../store/auth.se
 import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { changePasswordRequested } from '../../store/auth.actions';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 import { passwordMatchValidator } from '../../../../shared/validators/password-match.validator';
 import { passwordUnchangedValidator } from '../../../../shared/validators/password-unchanged.validator';
+import { AuthFacade } from '../../services/auth-facade';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, PasswordField],
@@ -17,6 +17,7 @@ import { passwordUnchangedValidator } from '../../../../shared/validators/passwo
 })
 export class ChangePassword {
   private readonly store = inject(Store);
+  private readonly authFacade = inject(AuthFacade);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
   readonly isChangingPassword = this.store.selectSignal(selectIsChangingPassword);
   back = '← Back to Profile';
@@ -57,6 +58,6 @@ export class ChangePassword {
     const formData = this.changePasswordForm.getRawValue();
     const { current_password, new_password } = formData;
 
-    this.store.dispatch(changePasswordRequested({ data: { current_password, new_password } }));
+    this.authFacade.changePassword({ current_password, new_password });
   }
 }

@@ -10,7 +10,6 @@ import {
   changeEmailRequested,
   changeEmailSucceeded,
   changePasswordFailed,
-  changePasswordRequested,
   changePasswordSucceeded,
   forgotPasswordFailed,
   forgotPasswordRequested,
@@ -24,7 +23,6 @@ import {
   logoutRequested,
   logoutSucceeded,
   registerFailed,
-  registerRequested,
   registerSucceeded,
   resetPasswordFailed,
   resetPasswordRequested,
@@ -331,26 +329,6 @@ export const changeEmailSuccessToastEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
-);
-
-export const changePasswordEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth)) =>
-    actions$.pipe(
-      ofType(changePasswordRequested),
-      exhaustMap(({ data }) =>
-        authService.reauthenticate(data.current_password).pipe(
-          switchMap((response) =>
-            authService.changePassword(response.access_token, data.new_password),
-          ),
-          map((response) => changePasswordSucceeded({ message: response.message })),
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(changePasswordFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
 );
 
 export const changePasswordFailToastEffect = createEffect(

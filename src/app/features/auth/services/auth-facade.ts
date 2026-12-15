@@ -1,9 +1,13 @@
 import { inject, Service } from '@angular/core';
 import { Auth } from './auth';
 import { Store } from '@ngrx/store';
-import { LoginCredentials, RegisterCredentials } from '../types';
+import { ChangePasswordData, LoginCredentials, RegisterCredentials } from '../types';
 import { Token } from './token';
-import { selectIsLoggingIn, selectIsRegistering } from '../store/auth.selectors';
+import {
+  selectIsChangingPassword,
+  selectIsLoggingIn,
+  selectIsRegistering,
+} from '../store/auth.selectors';
 import { getApiErrorMessage } from '../../../shared/api/api-error.utils';
 import {
   loginSucceeded,
@@ -12,7 +16,11 @@ import {
   registerSucceeded,
   registerFailed,
   registerRequested,
+  changePasswordRequested,
+  changePasswordFailed,
+  changePasswordSucceeded,
 } from '../store/auth.actions';
+import { switchMap } from 'rxjs';
 
 @Service()
 export class AuthFacade {
@@ -21,6 +29,7 @@ export class AuthFacade {
   private readonly store = inject(Store);
   private readonly isLoggingIn = this.store.selectSignal(selectIsLoggingIn);
   private readonly isRegistering = this.store.selectSignal(selectIsRegistering);
+  private readonly isChangingPassword = this.store.selectSignal(selectIsChangingPassword);
   login(credentials: LoginCredentials): void {
     if (this.isLoggingIn()) {
       return;
@@ -46,8 +55,29 @@ export class AuthFacade {
       next: (response) => this.store.dispatch(registerSucceeded({ user: response })),
       error: (error: unknown) => {
         const message = getApiErrorMessage(error);
-        return this.store.dispatch(registerFailed({ message }));
+        this.store.dispatch(registerFailed({ message }));
       },
     });
+  }
+  changePassword(data: ChangePasswordData): void {
+    if (this.isChangingPassword()) {
+      return;
+    }
+    this.store.dispatch(changePasswordRequested());
+    this.authService
+      .reauthenticate(data.current_password)
+      .pipe(
+        switchMap((response) => {
+          return this.authService.changePassword(response.access_token, data.new_password);
+        }),
+      )
+      .subscribe({
+        next: (response) =>
+          this.store.dispatch(changePasswordSucceeded({ message: response.message })),
+        error: (error: unknown) => {
+          const message = getApiErrorMessage(error);
+          this.store.dispatch(changePasswordFailed({ message }));
+        },
+      });
   }
 }
