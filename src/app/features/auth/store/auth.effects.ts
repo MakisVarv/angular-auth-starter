@@ -16,7 +16,6 @@ import {
   loginFailed,
   loginSucceeded,
   logoutAllFailed,
-  logoutAllRequested,
   logoutAllSucceeded,
   logoutFailed,
   logoutRequested,
@@ -213,23 +212,6 @@ export const logoutFailToastEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
-);
-export const logoutAllEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth)) =>
-    actions$.pipe(
-      ofType(logoutAllRequested),
-      exhaustMap(({ current_password }) =>
-        authService.reauthenticate(current_password).pipe(
-          switchMap((response) => authService.logoutAll(response.access_token)),
-          map(() => logoutAllSucceeded()),
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(logoutAllFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
 );
 export const logoutAllFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>

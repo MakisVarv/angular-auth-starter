@@ -13,6 +13,7 @@ import {
   selectIsChangingEmail,
   selectIsChangingPassword,
   selectIsLoggingIn,
+  selectIsLoggingOutAll,
   selectIsRegistering,
   selectIsResettingPassword,
 } from '../store/auth.selectors';
@@ -33,6 +34,9 @@ import {
   resetPasswordRequested,
   resetPasswordFailed,
   resetPasswordSucceeded,
+  logoutAllRequested,
+  logoutAllSucceeded,
+  logoutAllFailed,
 } from '../store/auth.actions';
 import { switchMap } from 'rxjs';
 
@@ -45,6 +49,7 @@ export class AuthFacade {
   private readonly isRegistering = this.store.selectSignal(selectIsRegistering);
   private readonly isChangingPassword = this.store.selectSignal(selectIsChangingPassword);
   private readonly isChangingEmail = this.store.selectSignal(selectIsChangingEmail);
+  private readonly isLoggingOutAll = this.store.selectSignal(selectIsLoggingOutAll);
   private readonly isResettingPassword = this.store.selectSignal(selectIsResettingPassword);
   login(credentials: LoginCredentials): void {
     if (this.isLoggingIn()) {
@@ -114,6 +119,26 @@ export class AuthFacade {
         error: (error: unknown) => {
           const message = getApiErrorMessage(error);
           this.store.dispatch(changeEmailFailed({ message }));
+        },
+      });
+  }
+  logoutAll(current_password: string): void {
+    if (this.isLoggingOutAll()) {
+      return;
+    }
+    this.store.dispatch(logoutAllRequested());
+    this.authService
+      .reauthenticate(current_password)
+      .pipe(
+        switchMap((response) => {
+          return this.authService.logoutAll(response.access_token);
+        }),
+      )
+      .subscribe({
+        next: () => this.store.dispatch(logoutAllSucceeded()),
+        error: (error: unknown) => {
+          const message = getApiErrorMessage(error);
+          this.store.dispatch(logoutAllFailed({ message }));
         },
       });
   }

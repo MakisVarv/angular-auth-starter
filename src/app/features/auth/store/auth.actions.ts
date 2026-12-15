@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { User } from '../../users/types';
-import {  UpdateProfileData } from '../types';
+import { UpdateProfileData } from '../types';
 
 export const loginSucceeded = createAction('[Auth] Login Succeeded', props<{ user: User }>());
 export const loginRequested = createAction('[Auth] Login Requested');
@@ -48,10 +48,7 @@ export const logoutSucceeded = createAction('[Auth] Logout Succeeded');
 export const logoutRequested = createAction('[Auth] Logout Requested');
 export const logoutFailed = createAction('[Auth] Logout Failed', props<{ message: string }>());
 export const logoutAllSucceeded = createAction('[Auth] Logout All Succeeded');
-export const logoutAllRequested = createAction(
-  '[Auth] Logout All Requested',
-  props<{ current_password: string }>(),
-);
+export const logoutAllRequested = createAction('[Auth] Logout All Requested');
 export const logoutAllFailed = createAction(
   '[Auth] Logout All Failed',
   props<{ message: string }>(),

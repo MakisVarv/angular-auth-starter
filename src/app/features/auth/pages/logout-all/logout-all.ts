@@ -1,4 +1,4 @@
-import { logoutAllRequested } from './../../store/auth.actions';
+import { AuthFacade } from './../../services/auth-facade';
 import { selectIsLoggingOutAll } from './../../store/auth.selectors';
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,6 +17,7 @@ import { PasswordField } from '../../../../shared/components/form/password-field
 export class LogoutAll {
   private readonly store = inject(Store);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
+  private readonly authFacade = inject(AuthFacade);
   readonly isLoggingOutAll = this.store.selectSignal(selectIsLoggingOutAll);
   back = '← Back to Profile';
   title = 'Log out from all sessions';
@@ -40,6 +41,6 @@ export class LogoutAll {
     }
     const formData = this.logoutAllForm.getRawValue();
     const { current_password } = formData;
-    this.store.dispatch(logoutAllRequested({ current_password }));
+    this.authFacade.logoutAll(current_password);
   }
 }
