@@ -6,6 +6,7 @@ import {
   ChangePasswordData,
   LoginCredentials,
   RegisterCredentials,
+  ResetPasswordData,
 } from '../types';
 import { Token } from './token';
 import {
@@ -13,6 +14,7 @@ import {
   selectIsChangingPassword,
   selectIsLoggingIn,
   selectIsRegistering,
+  selectIsResettingPassword,
 } from '../store/auth.selectors';
 import { getApiErrorMessage } from '../../../shared/api/api-error.utils';
 import {
@@ -28,6 +30,9 @@ import {
   changeEmailRequested,
   changeEmailFailed,
   changeEmailSucceeded,
+  resetPasswordRequested,
+  resetPasswordFailed,
+  resetPasswordSucceeded,
 } from '../store/auth.actions';
 import { switchMap } from 'rxjs';
 
@@ -40,6 +45,7 @@ export class AuthFacade {
   private readonly isRegistering = this.store.selectSignal(selectIsRegistering);
   private readonly isChangingPassword = this.store.selectSignal(selectIsChangingPassword);
   private readonly isChangingEmail = this.store.selectSignal(selectIsChangingEmail);
+  private readonly isResettingPassword = this.store.selectSignal(selectIsResettingPassword);
   login(credentials: LoginCredentials): void {
     if (this.isLoggingIn()) {
       return;
@@ -110,5 +116,18 @@ export class AuthFacade {
           this.store.dispatch(changeEmailFailed({ message }));
         },
       });
+  }
+  resetPassword(data: ResetPasswordData): void {
+    if (this.isResettingPassword()) {
+      return;
+    }
+    this.store.dispatch(resetPasswordRequested());
+    this.authService.resetPassword(data.token, data.new_password).subscribe({
+      next: (response) => this.store.dispatch(resetPasswordSucceeded(response)),
+      error: (error) => {
+        const message = getApiErrorMessage(error);
+        this.store.dispatch(resetPasswordFailed({ message }));
+      },
+    });
   }
 }

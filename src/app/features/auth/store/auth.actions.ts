@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { User } from '../../users/types';
-import {  ResetPasswordData, UpdateProfileData } from '../types';
+import {  UpdateProfileData } from '../types';
 
 export const loginSucceeded = createAction('[Auth] Login Succeeded', props<{ user: User }>());
 export const loginRequested = createAction('[Auth] Login Requested');
@@ -69,10 +69,7 @@ export const forgotPasswordFailed = createAction(
   props<{ message: string }>(),
 );
 export const forgotPasswordStateReset = createAction('[Auth] Forgot password State reset');
-export const resetPasswordRequested = createAction(
-  '[Auth] Reset password Requested',
-  props<{ data: ResetPasswordData }>(),
-);
+export const resetPasswordRequested = createAction('[Auth] Reset password Requested');
 export const resetPasswordFailed = createAction(
   '[Auth] Reset password Failed',
   props<{ message: string }>(),

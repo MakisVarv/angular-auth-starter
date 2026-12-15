@@ -3,7 +3,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { selectCurrentUser, selectIsChangingEmail } from '../../store/auth.selectors';
 import { Store } from '@ngrx/store';
-import { changeEmailRequested } from '../../store/auth.actions';
 import { toast } from 'ngx-sonner';
 import { FormField } from '../../../../shared/components/form/form-field/form-field';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';

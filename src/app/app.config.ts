@@ -20,7 +20,6 @@ import {
   logoutSuccessNavigationEffect,
   registerFailToastEffect,
   registerSuccessToastEffect,
-  resetPasswordEffect,
   resetPasswordFailToastEffect,
   resetPasswordSuccessNavigationEffect,
   resetPasswordSuccessToastEffect,
@@ -46,7 +45,6 @@ export const appConfig: ApplicationConfig = {
       restoreSessionEffect,
       loginFailToastEffect,
       updateProfileEffect,
-
       sessionInvalidatedEffect,
       changeEmailFailToastEffect,
       changeEmailSuccessToastEffect,
@@ -59,7 +57,6 @@ export const appConfig: ApplicationConfig = {
       loginSuccessNavigationEffect,
       forgotPasswordEffect,
       forgotPasswordFailToastEffect,
-      resetPasswordEffect,
       resetPasswordFailToastEffect,
       resetPasswordSuccessToastEffect,
       resetPasswordSuccessNavigationEffect,

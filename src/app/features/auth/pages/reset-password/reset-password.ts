@@ -4,9 +4,9 @@ import { Store } from '@ngrx/store';
 import { selectIsResettingPassword } from '../../store/auth.selectors';
 import { ActivatedRoute } from '@angular/router';
 import { toast } from 'ngx-sonner';
-import { resetPasswordRequested } from '../../store/auth.actions';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 import { passwordMatchValidator } from '../../../../shared/validators/password-match.validator';
+import { AuthFacade } from '../../services/auth-facade';
 
 @Component({
   imports: [ReactiveFormsModule, PasswordField],
@@ -18,6 +18,7 @@ export class ResetPassword {
   private readonly route = inject(ActivatedRoute);
   protected readonly token = this.route.snapshot.queryParamMap.get('token');
   private readonly store = inject(Store);
+  private readonly authFacade = inject(AuthFacade);
   title = 'Set a new password';
   readonly isResettingPassword = this.store.selectSignal(selectIsResettingPassword);
   resetPasswordForm = new FormGroup(
@@ -53,10 +54,6 @@ export class ResetPassword {
 
     const { new_password } = this.resetPasswordForm.getRawValue();
 
-    this.store.dispatch(
-      resetPasswordRequested({
-        data: { token, new_password },
-      }),
-    );
+    this.authFacade.resetPassword({ token, new_password });
   }
 }

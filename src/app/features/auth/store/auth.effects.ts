@@ -24,7 +24,6 @@ import {
   registerFailed,
   registerSucceeded,
   resetPasswordFailed,
-  resetPasswordRequested,
   resetPasswordSucceeded,
   restoreSessionFailed,
   restoreSessionRequested,
@@ -369,22 +368,7 @@ export const forgotPasswordFailToastEffect = createEffect(
     ),
   { functional: true, dispatch: false },
 );
-export const resetPasswordEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth)) =>
-    actions$.pipe(
-      ofType(resetPasswordRequested),
-      exhaustMap(({ data }) =>
-        authService.resetPassword(data.token, data.new_password).pipe(
-          map((response) => resetPasswordSucceeded(response)),
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(resetPasswordFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
-);
+
 export const resetPasswordFailToastEffect = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
