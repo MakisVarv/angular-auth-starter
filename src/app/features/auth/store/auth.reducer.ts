@@ -94,10 +94,9 @@ export const authReducer = createReducer(
   on(changePasswordFailed, (state) => {
     return { ...state, isChangingPassword: false };
   }),
-  on(logoutSucceeded, (state) => ({
-    ...state,
-    user: null,
-    isLoggingOut: false,
+
+  on(sessionInvalidated, sessionExpired, logoutSucceeded, () => ({
+    ...initialAuthState,
     status: 'unauthenticated',
   })),
 
@@ -171,14 +170,5 @@ export const authReducer = createReducer(
   on(restoreSessionRequested, (state) => ({
     ...state,
     status: 'checking',
-  })),
-  on(sessionExpired, (state) => ({
-    ...state,
-    user: null,
-    status: 'unauthenticated',
-  })),
-  on(sessionInvalidated, () => ({
-    ...initialAuthState,
-    status: 'unauthenticated',
   })),
 );
