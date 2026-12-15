@@ -188,230 +188,230 @@ describe('logoutEffect', () => {
 
     expect(emittedAction).not.toHaveBeenCalled();
   });
-  describe('restoreSessionEffect', () => {
-    let actions$: Subject<Action>;
-    let tokenService: Token;
-    let subscription: Subscription;
+});
+describe('restoreSessionEffect', () => {
+  let actions$: Subject<Action>;
+  let tokenService: Token;
+  let subscription: Subscription;
 
-    const refreshAccessToken = vi.fn<() => Observable<RefreshTokenResponse | null>>();
+  const refreshAccessToken = vi.fn<() => Observable<RefreshTokenResponse | null>>();
 
-    const getCurrentUser = vi.fn<() => Observable<User>>();
+  const getCurrentUser = vi.fn<() => Observable<User>>();
 
-    const emittedAction = vi.fn();
+  const emittedAction = vi.fn();
 
-    const user: User = {
-      id: 'user-1',
-      email: 'user@example.com',
-      first_name: 'Test',
-      last_name: 'User',
-      phone: null,
-      is_active: true,
-      role: {
-        id: 'role-1',
-        name: 'User',
-        description: 'Default user role',
-        level: 1,
-        permissions: [],
-      },
-    };
+  const user: User = {
+    id: 'user-1',
+    email: 'user@example.com',
+    first_name: 'Test',
+    last_name: 'User',
+    phone: null,
+    is_active: true,
+    role: {
+      id: 'role-1',
+      name: 'User',
+      description: 'Default user role',
+      level: 1,
+      permissions: [],
+    },
+  };
 
-    beforeEach(() => {
-      actions$ = new Subject<Action>();
-      tokenService = new Token();
+  beforeEach(() => {
+    actions$ = new Subject<Action>();
+    tokenService = new Token();
 
-      refreshAccessToken.mockReset();
-      getCurrentUser.mockReset();
-      emittedAction.mockReset();
+    refreshAccessToken.mockReset();
+    getCurrentUser.mockReset();
+    emittedAction.mockReset();
 
-      refreshAccessToken.mockReturnValue(
-        of({
-          access_token: 'restored-access-token',
-        }),
-      );
+    refreshAccessToken.mockReturnValue(
+      of({
+        access_token: 'restored-access-token',
+      }),
+    );
 
-      getCurrentUser.mockReturnValue(of(user));
+    getCurrentUser.mockReturnValue(of(user));
 
-      const authService = {
-        getCurrentUser,
-      } as unknown as Auth;
+    const authService = {
+      getCurrentUser,
+    } as unknown as Auth;
 
-      const tokenRefresh = {
-        refreshAccessToken,
-      } as unknown as TokenRefresh;
+    const tokenRefresh = {
+      refreshAccessToken,
+    } as unknown as TokenRefresh;
 
-      subscription = restoreSessionEffect(
-        new Actions(actions$),
-        tokenRefresh,
-        tokenService,
-        authService,
-      ).subscribe(emittedAction);
+    subscription = restoreSessionEffect(
+      new Actions(actions$),
+      tokenRefresh,
+      tokenService,
+      authService,
+    ).subscribe(emittedAction);
+  });
+
+  afterEach(() => {
+    subscription.unsubscribe();
+    actions$.complete();
+  });
+
+  it('should restore the session and retrieve the current user', () => {
+    const originalGeneration = tokenService.getSessionGeneration();
+
+    expect(tokenService.getToken()).toBeNull();
+
+    actions$.next(restoreSessionRequested());
+
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(getCurrentUser).toHaveBeenCalledTimes(1);
+
+    expect(tokenService.getToken()).toBe('restored-access-token');
+
+    expect(tokenService.getSessionGeneration()).toBe(originalGeneration + 1);
+
+    expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionSucceeded({ user }));
+  });
+
+  it('should fail restoration when no refresh token is available', () => {
+    refreshAccessToken.mockReturnValue(of(null));
+
+    actions$.next(restoreSessionRequested());
+
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(getCurrentUser).not.toHaveBeenCalled();
+
+    expect(tokenService.getToken()).toBeNull();
+
+    expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionFailed());
+  });
+
+  it('should fail restoration when the refresh request fails', () => {
+    refreshAccessToken.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 401,
+            statusText: 'Unauthorized',
+          }),
+      ),
+    );
+
+    actions$.next(restoreSessionRequested());
+
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(getCurrentUser).not.toHaveBeenCalled();
+
+    expect(tokenService.getToken()).toBeNull();
+
+    expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionFailed());
+  });
+
+  it('should clear the restored token when retrieving the current user fails', () => {
+    getCurrentUser.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            statusText: 'Internal Server Error',
+          }),
+      ),
+    );
+
+    actions$.next(restoreSessionRequested());
+
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(getCurrentUser).toHaveBeenCalledTimes(1);
+
+    expect(tokenService.getToken()).toBeNull();
+
+    expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionFailed());
+  });
+
+  it('should not restore a session after it has been invalidated', () => {
+    const refreshSubject = new Subject<RefreshTokenResponse>();
+
+    refreshAccessToken.mockReturnValue(refreshSubject);
+
+    actions$.next(restoreSessionRequested());
+
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(getCurrentUser).not.toHaveBeenCalled();
+
+    // Invalidate the session while restoration is pending.
+    tokenService.clearToken();
+
+    const invalidatedGeneration = tokenService.getSessionGeneration();
+
+    // Simulate the delayed refresh response.
+    refreshSubject.next({
+      access_token: 'stale-access-token',
     });
 
-    afterEach(() => {
-      subscription.unsubscribe();
-      actions$.complete();
-    });
+    refreshSubject.complete();
 
-    it('should restore the session and retrieve the current user', () => {
-      const originalGeneration = tokenService.getSessionGeneration();
+    expect(tokenService.getToken()).toBeNull();
 
-      expect(tokenService.getToken()).toBeNull();
+    expect(tokenService.getSessionGeneration()).toBe(invalidatedGeneration);
 
-      actions$.next(restoreSessionRequested());
+    expect(getCurrentUser).not.toHaveBeenCalled();
+    expect(emittedAction).not.toHaveBeenCalled();
+  });
 
-      expect(refreshAccessToken).toHaveBeenCalledTimes(1);
-      expect(getCurrentUser).toHaveBeenCalledTimes(1);
+  it('should not emit a stale user response after a newer session starts', () => {
+    const userSubject = new Subject<User>();
 
-      expect(tokenService.getToken()).toBe('restored-access-token');
+    getCurrentUser.mockReturnValue(userSubject);
 
-      expect(tokenService.getSessionGeneration()).toBe(originalGeneration + 1);
+    actions$.next(restoreSessionRequested());
 
-      expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionSucceeded({ user }));
-    });
+    expect(getCurrentUser).toHaveBeenCalledTimes(1);
 
-    it('should fail restoration when no refresh token is available', () => {
-      refreshAccessToken.mockReturnValue(of(null));
+    expect(tokenService.getToken()).toBe('restored-access-token');
 
-      actions$.next(restoreSessionRequested());
+    // Establish a newer session while the user request is pending.
+    tokenService.clearToken();
+    tokenService.startSession('new-login-token');
 
-      expect(refreshAccessToken).toHaveBeenCalledTimes(1);
-      expect(getCurrentUser).not.toHaveBeenCalled();
+    const newSessionGeneration = tokenService.getSessionGeneration();
 
-      expect(tokenService.getToken()).toBeNull();
+    // Simulate the delayed user response.
+    userSubject.next(user);
+    userSubject.complete();
 
-      expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionFailed());
-    });
+    expect(tokenService.getToken()).toBe('new-login-token');
 
-    it('should fail restoration when the refresh request fails', () => {
-      refreshAccessToken.mockReturnValue(
-        throwError(
-          () =>
-            new HttpErrorResponse({
-              status: 401,
-              statusText: 'Unauthorized',
-            }),
-        ),
-      );
+    expect(tokenService.getSessionGeneration()).toBe(newSessionGeneration);
 
-      actions$.next(restoreSessionRequested());
+    expect(emittedAction).not.toHaveBeenCalled();
+  });
 
-      expect(refreshAccessToken).toHaveBeenCalledTimes(1);
-      expect(getCurrentUser).not.toHaveBeenCalled();
+  it('should not invalidate a newer session when an older restoration fails', () => {
+    const userSubject = new Subject<User>();
 
-      expect(tokenService.getToken()).toBeNull();
+    getCurrentUser.mockReturnValue(userSubject);
 
-      expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionFailed());
-    });
+    actions$.next(restoreSessionRequested());
 
-    it('should clear the restored token when retrieving the current user fails', () => {
-      getCurrentUser.mockReturnValue(
-        throwError(
-          () =>
-            new HttpErrorResponse({
-              status: 500,
-              statusText: 'Internal Server Error',
-            }),
-        ),
-      );
+    expect(getCurrentUser).toHaveBeenCalledTimes(1);
 
-      actions$.next(restoreSessionRequested());
+    expect(tokenService.getToken()).toBe('restored-access-token');
 
-      expect(refreshAccessToken).toHaveBeenCalledTimes(1);
-      expect(getCurrentUser).toHaveBeenCalledTimes(1);
+    // Establish a newer session.
+    tokenService.clearToken();
+    tokenService.startSession('new-login-token');
 
-      expect(tokenService.getToken()).toBeNull();
+    const newSessionGeneration = tokenService.getSessionGeneration();
 
-      expect(emittedAction).toHaveBeenCalledExactlyOnceWith(restoreSessionFailed());
-    });
+    // Simulate a delayed failure from the previous session.
+    userSubject.error(
+      new HttpErrorResponse({
+        status: 401,
+        statusText: 'Unauthorized',
+      }),
+    );
 
-    it('should not restore a session after it has been invalidated', () => {
-      const refreshSubject = new Subject<RefreshTokenResponse>();
+    expect(tokenService.getToken()).toBe('new-login-token');
 
-      refreshAccessToken.mockReturnValue(refreshSubject);
+    expect(tokenService.getSessionGeneration()).toBe(newSessionGeneration);
 
-      actions$.next(restoreSessionRequested());
-
-      expect(refreshAccessToken).toHaveBeenCalledTimes(1);
-      expect(getCurrentUser).not.toHaveBeenCalled();
-
-      // Invalidate the session while restoration is pending.
-      tokenService.clearToken();
-
-      const invalidatedGeneration = tokenService.getSessionGeneration();
-
-      // Simulate the delayed refresh response.
-      refreshSubject.next({
-        access_token: 'stale-access-token',
-      });
-
-      refreshSubject.complete();
-
-      expect(tokenService.getToken()).toBeNull();
-
-      expect(tokenService.getSessionGeneration()).toBe(invalidatedGeneration);
-
-      expect(getCurrentUser).not.toHaveBeenCalled();
-      expect(emittedAction).not.toHaveBeenCalled();
-    });
-
-    it('should not emit a stale user response after a newer session starts', () => {
-      const userSubject = new Subject<User>();
-
-      getCurrentUser.mockReturnValue(userSubject);
-
-      actions$.next(restoreSessionRequested());
-
-      expect(getCurrentUser).toHaveBeenCalledTimes(1);
-
-      expect(tokenService.getToken()).toBe('restored-access-token');
-
-      // Establish a newer session while the user request is pending.
-      tokenService.clearToken();
-      tokenService.startSession('new-login-token');
-
-      const newSessionGeneration = tokenService.getSessionGeneration();
-
-      // Simulate the delayed user response.
-      userSubject.next(user);
-      userSubject.complete();
-
-      expect(tokenService.getToken()).toBe('new-login-token');
-
-      expect(tokenService.getSessionGeneration()).toBe(newSessionGeneration);
-
-      expect(emittedAction).not.toHaveBeenCalled();
-    });
-
-    it('should not invalidate a newer session when an older restoration fails', () => {
-      const userSubject = new Subject<User>();
-
-      getCurrentUser.mockReturnValue(userSubject);
-
-      actions$.next(restoreSessionRequested());
-
-      expect(getCurrentUser).toHaveBeenCalledTimes(1);
-
-      expect(tokenService.getToken()).toBe('restored-access-token');
-
-      // Establish a newer session.
-      tokenService.clearToken();
-      tokenService.startSession('new-login-token');
-
-      const newSessionGeneration = tokenService.getSessionGeneration();
-
-      // Simulate a delayed failure from the previous session.
-      userSubject.error(
-        new HttpErrorResponse({
-          status: 401,
-          statusText: 'Unauthorized',
-        }),
-      );
-
-      expect(tokenService.getToken()).toBe('new-login-token');
-
-      expect(tokenService.getSessionGeneration()).toBe(newSessionGeneration);
-
-      expect(emittedAction).not.toHaveBeenCalled();
-    });
+    expect(emittedAction).not.toHaveBeenCalled();
   });
 });
