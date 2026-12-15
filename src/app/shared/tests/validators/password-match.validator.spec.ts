@@ -1,6 +1,6 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { passwordMatchValidator } from './password-match.validator';
+import { passwordMatchValidator } from '../../validators/password-match.validator';
 
 describe('passwordMatchValidator', () => {
   const validator = passwordMatchValidator('password', 'confirmPassword');

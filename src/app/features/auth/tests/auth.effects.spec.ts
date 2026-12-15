@@ -4,7 +4,7 @@ import { Action } from '@ngrx/store';
 import { Observable, of, Subject, Subscription, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logoutEffect, restoreSessionEffect } from './auth.effects';
+import { logoutEffect, restoreSessionEffect } from '../store/auth.effects';
 import {
   logoutFailed,
   logoutRequested,
@@ -12,7 +12,7 @@ import {
   restoreSessionFailed,
   restoreSessionRequested,
   restoreSessionSucceeded,
-} from './auth.actions';
+} from '../store/auth.actions';
 import { Auth } from '../services/auth';
 import { Token } from '../services/token';
 import { TokenRefresh } from '../services/token-refresh';

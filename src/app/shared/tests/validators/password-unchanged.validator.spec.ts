@@ -1,6 +1,6 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { passwordUnchangedValidator } from './password-unchanged.validator';
+import { passwordUnchangedValidator } from '../../validators/password-unchanged.validator';
 
 describe('passwordUnchangedValidator', () => {
   const validator = passwordUnchangedValidator('current_password', 'new_password');

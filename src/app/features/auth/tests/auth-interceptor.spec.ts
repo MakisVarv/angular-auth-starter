@@ -15,7 +15,7 @@ import { Store } from '@ngrx/store';
 import { firstValueFrom, Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { authInterceptor } from './auth-interceptor';
+import { authInterceptor } from '../interceptors/auth-interceptor';
 import { Token } from '../services/token';
 import { TokenRefresh } from '../services/token-refresh';
 import { RefreshTokenResponse } from '../types';

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { describe, expect, it } from 'vitest';
-import { getApiErrorMessage } from './api-error.utils';
+import { getApiErrorMessage } from '../../api/api-error.utils';
 
 describe('getApiErrorMessage', () => {
   const createError = (status: number, body: unknown) =>

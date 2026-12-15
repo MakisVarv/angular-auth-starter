@@ -3,9 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { firstValueFrom } from 'rxjs';
-import { TokenRefresh } from './token-refresh';
+import { TokenRefresh } from '../services/token-refresh';
 import { environment } from '../../../../environments/environment';
-import { Token } from './token';
+import { Token } from '../services/token';
 
 describe('TokenRefresh', () => {
   let service: TokenRefresh;

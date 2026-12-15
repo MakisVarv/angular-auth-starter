@@ -1,6 +1,6 @@
 import { FormControl } from '@angular/forms';
 import { describe, expect, it } from 'vitest';
-import { whitespaceValidator } from './whitespace.validator';
+import { whitespaceValidator } from '../../validators/whitespace.validator';
 
 describe('whitespaceValidator', () => {
   it('should accept a non-empty name', () => {
