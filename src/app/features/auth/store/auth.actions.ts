@@ -24,10 +24,7 @@ export const updateProfileFailed = createAction(
   props<{ message: string }>(),
 );
 export const registerSucceeded = createAction('[Auth] Register Succeeded', props<{ user: User }>());
-export const registerRequested = createAction(
-  '[Auth] Register Requested',
-  props<{ credentials: RegisterCredentials }>(),
-);
+export const registerRequested = createAction('[Auth] Register Requested');
 export const registerFailed = createAction('[Auth] Register Failed', props<{ message: string }>());
 export const changeEmailSucceeded = createAction(
   '[Auth] Change email Succeeded',

@@ -16,7 +16,6 @@ import {
   forgotPasswordRequested,
   forgotPasswordSucceeded,
   loginFailed,
-  loginRequested,
   loginSucceeded,
   logoutAllFailed,
   logoutAllRequested,
@@ -137,23 +136,6 @@ export const loginFailToastEffect = createEffect(
       }),
     ),
   { functional: true, dispatch: false },
-);
-export const registerEffect = createEffect(
-  (actions$ = inject(Actions), authService = inject(Auth)) =>
-    actions$.pipe(
-      ofType(registerRequested),
-
-      exhaustMap(({ credentials }) =>
-        authService.register(credentials).pipe(
-          map((response) => registerSucceeded({ user: response })),
-          catchError((error) => {
-            const message = getApiErrorMessage(error);
-            return of(registerFailed({ message }));
-          }),
-        ),
-      ),
-    ),
-  { functional: true },
 );
 export const registerSuccessToastEffect = createEffect(
   (actions$ = inject(Actions)) =>

@@ -2,11 +2,11 @@ import { passwordMatchValidator } from './../../../../shared/validators/password
 import { Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { registerRequested } from '../../store/auth.actions';
 import { selectIsRegistering } from '../../store/auth.selectors';
 import { PasswordField } from '../../../../shared/components/form/password-field/password-field';
 import { FormField } from '../../../../shared/components/form/form-field/form-field';
 import { whitespaceValidator } from '../../../../shared/validators/whitespace.validator';
+import { AuthFacade } from '../../services/auth-facade';
 
 @Component({
   imports: [ReactiveFormsModule, PasswordField, FormField],
@@ -16,6 +16,7 @@ import { whitespaceValidator } from '../../../../shared/validators/whitespace.va
 })
 export class Register {
   private readonly store = inject(Store);
+  private readonly authFacade = inject(AuthFacade);
   readonly isRegistering = this.store.selectSignal(selectIsRegistering);
   title = 'Register';
   error = '';
@@ -55,7 +56,7 @@ export class Register {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { confirm_password, ...credentials } = this.registerForm.getRawValue();
 
-    this.store.dispatch(registerRequested({ credentials }));
+    this.authFacade.register(credentials);
     this.error = '';
   }
 }
