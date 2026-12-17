@@ -13,9 +13,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = tokenService.getToken();
   const tokenRefresh = inject(TokenRefresh);
   const store = inject(Store);
+  // Capture the session context of the original request.
   const sessionGeneration = tokenService.getSessionGeneration();
   const isLoggingOut = store.selectSignal(selectIsLoggingOut);
 
+  // Prevent stale failures from clearing a newer session.
   function clearSession() {
     if (
       tokenService.getToken() === null ||
@@ -60,15 +62,17 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         error.status === 401 &&
         error.error?.code === 'access_token_expired'
       ) {
+        // Prevent new refresh operations during logout.
         if (isLoggingOut()) {
           return throwError(() => error);
         }
 
         const currentToken = tokenService.getToken();
+        // Prevent outdated requests from refreshing a newer session.
         if (currentToken === null || tokenService.getSessionGeneration() !== sessionGeneration) {
           return throwError(() => error);
         }
-
+        // Reuse a token already refreshed by another request.
         if (currentToken !== token) {
           const retryReq = req.clone({
             setHeaders: {
@@ -88,6 +92,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             return throwError(() => refreshError);
           }),
           switchMap((response) => {
+            // Reject refresh results if the session changed while waiting.
             if (
               tokenService.getToken() === null ||
               tokenService.getSessionGeneration() !== sessionGeneration

@@ -22,6 +22,9 @@ export class TokenRefresh {
   private refresh$: Observable<RefreshTokenResponse | null> | null = null;
   private refreshGeneration: number | null = null;
   private readonly tokenService = inject(Token);
+
+  // Wait for refresh termination, discard its response, and emit
+  // a completion signal regardless of success or failure.
   waitForActiveRefresh(): Observable<void> {
     if (!this.refresh$) return of(void 0);
     return this.refresh$.pipe(
@@ -38,6 +41,8 @@ export class TokenRefresh {
 
       return this.refresh$;
     }
+    // Read the CSRF cookie to prove the request is not relying
+    // solely on the automatically transmitted refresh cookie.
     const csrfToken = getCookie('csrf_refresh_token');
 
     if (csrfToken == null) {
@@ -57,10 +62,13 @@ export class TokenRefresh {
         },
       )
       .pipe(
+        // Clear the cached refresh when the shared request terminates,
+        // not when an individual subscriber unsubscribes.
         finalize(() => {
           this.refresh$ = null;
           this.refreshGeneration = null;
         }),
+        // Share one HTTP request and replay its latest response.
         shareReplay(1),
       );
     return this.refresh$;

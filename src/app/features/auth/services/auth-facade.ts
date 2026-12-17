@@ -40,6 +40,16 @@ import {
 } from '../store/auth.actions';
 import { switchMap } from 'rxjs';
 
+/**
+ * Coordinates authentication operations that involve sensitive credentials.
+ *
+ * Credentials are passed directly to the Auth service instead of through
+ * NgRx actions, reducing their exposure to logging and debugging tools.
+ *
+ * NgRx remains responsible for application state. The facade dispatches
+ * credential-free lifecycle actions (requested, succeeded, failed) to
+ * keep the state and UI synchronized with the operation.
+ */
 @Service()
 export class AuthFacade {
   private readonly authService = inject(Auth);
@@ -58,6 +68,8 @@ export class AuthFacade {
     this.store.dispatch(loginRequested());
     this.authService.login(credentials).subscribe({
       next: (response) => {
+        // Initialize the local session before announcing successful authentication,
+        // so navigation and subsequent API requests have the correct access token.
         this.tokenService.startSession(response.access_token);
         this.store.dispatch(loginSucceeded({ user: response.user }));
       },

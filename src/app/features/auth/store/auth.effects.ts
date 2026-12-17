@@ -69,6 +69,7 @@ export const restoreSessionEffect = createEffect(
             }
 
             tokenService.startSession(response.access_token);
+            // Track the generation established by session restoration.
             sessionGeneration = tokenService.getSessionGeneration();
             return authService.getCurrentUser().pipe(
               switchMap((user) => {
@@ -162,6 +163,7 @@ export const logoutEffect = createEffect(
     actions$.pipe(
       ofType(logoutRequested),
       exhaustMap(() => {
+        // Ensure logout still targets the original session.
         const sessionGeneration = tokenService.getSessionGeneration();
         return tokenRefresh.waitForActiveRefresh().pipe(
           switchMap(() => {
@@ -170,10 +172,10 @@ export const logoutEffect = createEffect(
             }
             return authService.logout().pipe(
               switchMap(() => {
+                // Prevent an outdated logout response from clearing a newer session.
                 if (tokenService.getSessionGeneration() !== sessionGeneration) {
                   return EMPTY;
                 }
-
                 tokenService.clearToken();
                 return of(logoutSucceeded());
               }),
