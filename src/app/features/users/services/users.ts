@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 import { User } from '../../../shared/models/types';
 
 @Service()
-export class Users {
+export class UsersService {
   private readonly http = inject(HttpClient);
   private readonly userUrl = `${environment.apiUrl}/users`;
 

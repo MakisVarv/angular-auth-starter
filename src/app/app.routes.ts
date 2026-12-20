@@ -17,6 +17,7 @@ import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { AdminLayout } from './layouts/admin-layout/admin-layout';
 import { Login } from './features/auth/pages/login/login';
 import { SecurityPageLayout } from './features/auth/layouts/security-page-layout/security-page-layout';
+import { Users } from './features/users/pages/users/users';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,11 @@ export const routes: Routes = [
             path: 'dashboard',
             component: Dashboard,
             canActivate: [permissionGuard(['dashboard.read'])],
+          },
+          {
+            path: 'users',
+            component: Users,
+            canActivate: [permissionGuard(['user.read'])],
           },
         ],
       },
