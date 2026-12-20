@@ -1,4 +1,4 @@
-import type { User } from '../../users/types';
+import { User } from '../../../shared/models/types';
 
 export type AuthStatus = 'checking' | 'authenticated' | 'unauthenticated';
 

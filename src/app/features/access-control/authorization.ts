@@ -1,5 +1,4 @@
-import { User } from '../users/types';
-import { Role } from './types';
+import { User, Role } from '../../shared/models/types';
 
 export function hasPermission(user: User | null, permissionName: string): boolean {
   if (user === null) return false;

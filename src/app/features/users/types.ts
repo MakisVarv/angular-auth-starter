@@ -1,15 +1,6 @@
 import { Pagination } from '../../shared/api/types';
-import { Role } from '../access-control/types';
+import { User } from '../../shared/models/types';
 
-export interface User {
-  id: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  phone: string | null;
-  is_active: boolean;
-  role: Role;
-}
 export interface UserEditRequest {
   first_name?: string;
   last_name?: string;

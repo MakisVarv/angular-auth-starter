@@ -2,10 +2,10 @@ import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { LoginCredentials, LoginResponse, RegisterCredentials, UpdateProfileData } from '../types';
 import { Observable } from 'rxjs';
-import { User } from '../../users/types';
 import { getCookie } from '../../../shared/utils/cookies';
 import { MessageResponse } from '../../../shared/api/types';
 import { environment } from '../../../../environments/environment';
+import { User } from '../../../shared/models/types';
 @Service()
 export class Auth {
   private readonly http = inject(HttpClient);

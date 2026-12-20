@@ -1,8 +1,9 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
-import { User, UserEditRequest, UserRequest, UsersQueryParams, UsersResponse } from '../types';
+import { UserEditRequest, UserRequest, UsersQueryParams, UsersResponse } from '../types';
 import { Observable } from 'rxjs';
+import { User } from '../../../shared/models/types';
 
 @Service()
 export class Users {
