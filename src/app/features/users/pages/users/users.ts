@@ -2,7 +2,7 @@ import { UsersQueryParams } from './../../types';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { UsersService } from '../../services/users';
 import { Pagination } from '../../../../shared/api/types';
-import { User } from '../../../../shared/models/types';
+import { Role, User } from '../../../../shared/models/types';
 import {
   catchError,
   debounceTime,
@@ -14,6 +14,7 @@ import {
 } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RolesService } from '../../../../shared/services/roles';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -24,15 +25,21 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 })
 export class Users implements OnInit {
   private readonly userService = inject(UsersService);
+  private readonly roleService = inject(RolesService);
 
   readonly isLoading = signal(false);
+  readonly isLoadingRoles = signal(false);
   readonly users = signal<User[]>([]);
+  readonly roles = signal<Role[]>([]);
   readonly error = signal<string | null>(null);
+  readonly rolesError = signal<string | null>(null);
   readonly pagination = signal<Pagination | null>(null);
   private readonly destroyRef = inject(DestroyRef);
   readonly requestedPage = signal(1);
   readonly pageSize = signal(20);
   readonly search = signal('');
+  readonly isActive = signal<boolean | null>(null);
+  readonly roleFilter = signal<string | null>(null);
   private readonly params = new Subject<UsersQueryParams>();
   readonly searchControl = new FormControl('', { nonNullable: true });
   protected readonly Math = Math;
@@ -41,6 +48,7 @@ export class Users implements OnInit {
   ngOnInit(): void {
     this.initializeUsersStream();
     this.loadUsers();
+    this.loadRoles();
     this.searchControl.valueChanges
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -76,11 +84,31 @@ export class Users implements OnInit {
         },
       });
   }
+  loadRoles() {
+    this.isLoadingRoles.set(true);
+    this.rolesError.set(null);
+    this.roleService
+      .getRoles()
+      .pipe(
+        finalize(() => {
+          this.isLoadingRoles.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (response) => {
+          this.roles.set(response);
+        },
+        error: () => this.rolesError.set('Could not fetch roles'),
+      });
+  }
   loadUsers() {
     this.params.next({
       page: this.requestedPage(),
       page_size: this.pageSize(),
       search: this.search(),
+      is_active: this.isActive() ?? undefined,
+      role: this.roleFilter() ?? undefined,
     });
   }
   nextPage() {
@@ -108,6 +136,22 @@ export class Users implements OnInit {
       return;
     }
     this.pageSize.set(size);
+    this.requestedPage.set(1);
+    this.loadUsers();
+  }
+  filterByStatus(value: string) {
+    if (this.isLoading()) {
+      return;
+    }
+    this.isActive.set(value === 'true' ? true : value === 'false' ? false : null);
+    this.requestedPage.set(1);
+    this.loadUsers();
+  }
+  filterByRole(value: string) {
+    if (this.isLoading() || this.isLoadingRoles()) {
+      return;
+    }
+    this.roleFilter.set(!value.trim() ? null : value);
     this.requestedPage.set(1);
     this.loadUsers();
   }
