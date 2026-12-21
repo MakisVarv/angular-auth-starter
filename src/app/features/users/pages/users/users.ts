@@ -20,17 +20,21 @@ export class Users implements OnInit {
   readonly pagination = signal<Pagination | null>(null);
   private readonly destroyRef = inject(DestroyRef);
   readonly requestedPage = signal(1);
-
+  readonly pageSize = signal(20);
+  protected readonly Math = Math;
   title = 'Users';
   subTitle = 'Manage application users and their access.';
   ngOnInit(): void {
     this.loadUsers();
   }
   loadUsers() {
+    if (this.isLoading()) {
+      return;
+    }
     this.isLoading.set(true);
     this.error.set(null);
     this.userService
-      .getUsers({ page: this.requestedPage() })
+      .getUsers({ page: this.requestedPage(), page_size: this.pageSize() })
       .pipe(
         finalize(() => {
           this.isLoading.set(false);
@@ -64,5 +68,13 @@ export class Users implements OnInit {
       this.requestedPage.set(pagination.page - 1);
       this.loadUsers();
     }
+  }
+  changePageSize(size: number) {
+    if (this.isLoading()) {
+      return;
+    }
+    this.pageSize.set(size);
+    this.requestedPage.set(1);
+    this.loadUsers();
   }
 }

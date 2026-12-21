@@ -7,7 +7,7 @@
   </div>
 
   <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-    <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
+    <div class="flex flex-col gap-3 border-b border-slate-200 p-4 sm:items-center">
       @if (isLoading()) {
       <div role="status" class="flex items-center justify-center gap-3 p-8 text-sm text-slate-500">
         <div class="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700"></div>
@@ -71,7 +71,41 @@
           </tbody>
         </table>
       </div>
+      }
+      @if (pagination(); as page) {
+      <div
+        class="flex flex-col w-full gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap items-center gap-4">
+          <label for="page-size" class="text-sm text-slate-500">
+            Rows per page:
+          </label>
+          <select id="page-size" [disabled]='isLoading()'
+            class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-700" #sizeSelect
+            [value]="pageSize()" (change)="changePageSize(+sizeSelect.value)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          <p class="text-sm text-slate-500">
+            {{`Showing ${page.total === 0 ? 0 : (page.page - 1) * page.page_size +
+            1}-${Math.min(page.page*page.page_size,page.total)} of
+            ${page.total} · Page ${page.page} of ${page.total_pages}`}}
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="previousPage()" [disabled]=' isLoading() || !page.has_previous'
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+            Previous
+          </button>
 
+          <button type="button" (click)="nextPage()" [disabled]='isLoading()|| !page.has_next'
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+            Next
+          </button>
+        </div>
+      </div>
 
       }
     </div>
