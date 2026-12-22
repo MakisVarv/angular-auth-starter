@@ -4,11 +4,12 @@
     <tr>
       @for(column of columns;track column.field){
 
-      <th class="px-6 py-3 font-medium" [attr.aria-sort]="sortField() === column.field">
+      <th class="px-6 py-3 font-medium"
+        [attr.aria-sort]="sortField() === column.field ? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null">
         <button [disabled]="isLoading()"
           class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
           type="button" (click)="sortRequested.emit(column.field)">
-          {{column.label}} {{ sortField()==="first_name"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
+          column.label {{ sortField()===column.field? sortDirection() === 'asc' ? '↑' : '↓' :''}}
         </button>
       </th>
       }
