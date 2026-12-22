@@ -2,46 +2,16 @@
   <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
 
     <tr>
-      <th class="px-6 py-3 font-medium">
+      @for(column of columns;track column.field){
+
+      <th class="px-6 py-3 font-medium" [attr.aria-sort]="sortField() === column.field">
         <button [disabled]="isLoading()"
-          [attr.aria-sort]="sortField() === 'first_name'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
           class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-          type="button" (click)="sortRequested.emit('first_name')">
-          First Name {{ sortField()==="first_name"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
+          type="button" (click)="sortRequested.emit(column.field)">
+          {{column.label}} {{ sortField()==="first_name"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
         </button>
       </th>
-      <th class="px-6 py-3 font-medium">
-        <button [disabled]="isLoading()"
-          [attr.aria-sort]="sortField() === 'last_name'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-          class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-          type="button" (click)="sortRequested.emit('last_name')">
-          Last Name {{ sortField()==="last_name"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-        </button>
-      </th>
-      <th class="px-6 py-3 font-medium">
-        <button [disabled]="isLoading()"
-          [attr.aria-sort]="sortField() === 'email'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-          class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-          type="button" (click)="sortRequested.emit('email')">
-          Email {{ sortField()==="email"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-        </button>
-      </th>
-      <th class="px-6 py-3 font-medium">
-        <button [disabled]="isLoading()"
-          [attr.aria-sort]="sortField() === 'role'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-          class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-          type="button" (click)="sortRequested.emit('role')">
-          Role {{ sortField()==="role"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-        </button>
-      </th>
-      <th class="px-6 py-3 font-medium">
-        <button [disabled]="isLoading()"
-          [attr.aria-sort]="sortField() === 'is_active'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-          class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-          type="button" (click)="sortRequested.emit('is_active')">
-          Status {{ sortField()==="is_active"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-        </button>
-      </th>
+      }
       <th class="px-6 py-3 font-medium">Actions</th>
     </tr>
   </thead>

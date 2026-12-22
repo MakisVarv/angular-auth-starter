@@ -14,4 +14,11 @@ export class UsersTable {
   readonly sortDirection = input.required<SortDirection>();
   readonly isLoading = input.required<boolean>();
   readonly sortRequested = output<UserSortField>();
+  readonly columns: { label: string; field: UserSortField }[] = [
+    { label: 'First Name', field: 'first_name' },
+    { label: 'Last Name', field: 'last_name' },
+    { label: 'Email', field: 'email' },
+    { label: 'Role', field: 'role' },
+    { label: 'Status', field: 'is_active' },
+  ];
 }
