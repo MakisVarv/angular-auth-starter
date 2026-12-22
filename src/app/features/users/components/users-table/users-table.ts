@@ -1,0 +1,17 @@
+import { Component, input, output } from '@angular/core';
+import { User } from '../../../../shared/models/types';
+import { SortDirection, UserSortField } from '../../types';
+
+@Component({
+  imports: [],
+  selector: 'app-users-table',
+  templateUrl: './users-table.html',
+  host: { class: 'overflow-x-auto w-full block' },
+})
+export class UsersTable {
+  readonly users = input.required<User[]>();
+  readonly sortField = input.required<UserSortField>();
+  readonly sortDirection = input.required<SortDirection>();
+  readonly isLoading = input.required<boolean>();
+  readonly sortRequested = output<UserSortField>();
+}

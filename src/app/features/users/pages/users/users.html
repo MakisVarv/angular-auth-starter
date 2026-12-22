@@ -61,85 +61,8 @@
       </p>
     </div>
     } @else {
-
-    <div class="overflow-x-auto w-full">
-      <table class="min-w-180 w-full text-left text-sm">
-        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-
-          <tr>
-            <th class="px-6 py-3 font-medium">
-              <button [disabled]="isLoading()"
-                [attr.aria-sort]="sortField() === 'first_name'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-                class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-                type="button" (click)="sortBy('first_name')">
-                First Name {{ sortField()==="first_name"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-              </button>
-            </th>
-            <th class="px-6 py-3 font-medium">
-              <button [disabled]="isLoading()"
-                [attr.aria-sort]="sortField() === 'last_name'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-                class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-                type="button" (click)="sortBy('last_name')">
-                Last Name {{ sortField()==="last_name"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-              </button>
-            </th>
-            <th class="px-6 py-3 font-medium">
-              <button [disabled]="isLoading()"
-                [attr.aria-sort]="sortField() === 'email'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-                class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-                type="button" (click)="sortBy('email')">
-                Email {{ sortField()==="email"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-              </button>
-            </th>
-            <th class="px-6 py-3 font-medium">
-              <button [disabled]="isLoading()"
-                [attr.aria-sort]="sortField() === 'role'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-                class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-                type="button" (click)="sortBy('role')">
-                Role {{ sortField()==="role"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-              </button>
-            </th>
-            <th class="px-6 py-3 font-medium">
-              <button [disabled]="isLoading()"
-                [attr.aria-sort]="sortField() === 'is_active'? (sortDirection() === 'asc' ? 'ascending' : 'descending'): null"
-                class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
-                type="button" (click)="sortBy('is_active')">
-                Status {{ sortField()==="is_active"? sortDirection() === 'asc' ? '↑' : '↓' :''}}
-              </button>
-            </th>
-            <th class="px-6 py-3 font-medium">Actions</th>
-          </tr>
-        </thead>
-
-        <tbody class="divide-y divide-slate-200">
-          @for (user of users();track user.id){
-          <tr class="transition hover:bg-slate-50">
-            <td class="px-6 py-4 font-medium text-slate-900">
-              {{user.first_name}}
-            </td>
-            <td class="px-6 py-4 font-medium text-slate-900">
-              {{user.last_name}}
-            </td>
-            <td class="px-6 py-4 text-slate-700">{{user.email}}</td>
-            <td class="px-6 py-4 font-medium text-slate-900">
-              <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                {{user.role.name}}
-              </span>
-            </td>
-            <td class="px-6 py-4">
-              <span class="rounded-full px-2.5 py-1 text-xs font-medium"
-                [class]="user.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'">
-                {{user.is_active ? 'Active' : 'Inactive'}}
-              </span>
-            </td>
-            <td class="px-6 py-4 ">
-
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-users-table [users]='users()' [sortField]='sortField()' [sortDirection]='sortDirection()'
+      [isLoading]='isLoading()' (sortRequested)='sortBy($event)' />
     }
     @if (pagination(); as page) {
     <div

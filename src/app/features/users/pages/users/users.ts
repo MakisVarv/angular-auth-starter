@@ -15,11 +15,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RolesService } from '../../../../shared/services/roles';
+import { UsersTable } from '../../components/users-table/users-table';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UsersTable],
   selector: 'app-users',
-  styleUrl: './users.css',
   templateUrl: './users.html',
   host: { class: 'flex-1 bg-slate-50 px-4 py-8 sm:px-6 lg:px-8' },
 })
