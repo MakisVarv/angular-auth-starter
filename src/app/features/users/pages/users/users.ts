@@ -1,5 +1,5 @@
-import { UsersQueryParams } from './../../types';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { SortDirection, UserSortField, UsersQueryParams } from './../../types';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { UsersService } from '../../services/users';
 import { Pagination } from '../../../../shared/api/types';
 import { Role, User } from '../../../../shared/models/types';
@@ -40,9 +40,14 @@ export class Users implements OnInit {
   readonly search = signal('');
   readonly isActive = signal<boolean | null>(null);
   readonly roleFilter = signal<string | null>(null);
+  readonly sortField = signal<UserSortField>('created_at');
+  readonly sortDirection = signal<SortDirection>('desc');
   private readonly params = new Subject<UsersQueryParams>();
   readonly searchControl = new FormControl('', { nonNullable: true });
   protected readonly Math = Math;
+  readonly sortParam = computed(() => {
+    return this.sortDirection() === 'desc' ? '-' + this.sortField() : this.sortField();
+  });
   title = 'Users';
   subTitle = 'Manage application users and their access.';
   ngOnInit(): void {
@@ -109,6 +114,7 @@ export class Users implements OnInit {
       search: this.search(),
       is_active: this.isActive() ?? undefined,
       role: this.roleFilter() ?? undefined,
+      sort: this.sortParam(),
     });
   }
   nextPage() {
@@ -152,6 +158,20 @@ export class Users implements OnInit {
       return;
     }
     this.roleFilter.set(!value.trim() ? null : value);
+    this.requestedPage.set(1);
+    this.loadUsers();
+  }
+  sortBy(field: UserSortField) {
+    if (this.isLoading()) {
+      return;
+    }
+    if (this.sortField() === field) {
+      const direction = this.sortDirection();
+      this.sortDirection.set(direction === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortField.set(field);
+      this.sortDirection.set('asc');
+    }
     this.requestedPage.set(1);
     this.loadUsers();
   }

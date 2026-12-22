@@ -29,3 +29,7 @@ export interface UsersQueryParams {
   is_active?: boolean;
   role?: string;
 }
+export type UserSortField =
+  'id' | 'first_name' | 'last_name' | 'email' | 'role' | 'is_active' | 'created_at';
+
+export type SortDirection = 'asc' | 'desc';
