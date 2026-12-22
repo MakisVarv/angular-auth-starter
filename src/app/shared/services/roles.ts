@@ -31,15 +31,15 @@ export class RolesService {
     return this.http.patch<Role>(`${this.roleUrl}/${roleId}`, payload);
   }
   addPermissionToRole(roleId: string, permissionId: string): Observable<Role> {
-    return this.http.post<Role>(`/roles/${roleId}/permissions`, {
+    return this.http.post<Role>(`${this.roleUrl}/${roleId}/permissions`, {
       permission_id: permissionId,
     });
   }
 
   removePermissionFromRole(roleId: string, permissionId: string): Observable<Role> {
-    return this.http.delete<Role>(`/roles/${roleId}/permissions/${permissionId}`);
+    return this.http.delete<Role>(`${this.roleUrl}/${roleId}/permissions/${permissionId}`);
   }
   deleteRole(roleId: string): Observable<void> {
-    return this.http.delete<void>(`/roles/${roleId}`);
+    return this.http.delete<void>(`${this.roleUrl}/${roleId}`);
   }
 }

@@ -21,19 +21,26 @@
         <option value="true">Active</option>
         <option value="false">Inactive</option>
       </select>
-      <label for="role-filter" class="sr-only">
-        Filter by role
-      </label>
-      <select id="role-filter" #rolesFilter [value]='roleFilter()??""' (change)='filterByRole(rolesFilter.value)'
-        [disabled]="isLoading()||isLoadingRoles()"
-        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-auto">
-        <option value="">All roles</option>
-        @for(role of roles();track role.id){
-        <option [value]='role.name'>
-          {{role.name}}
-        </option>
-        }
-      </select>
+
+      <div class="flex flex-col gap-1">
+        <label for="role-filter" class="sr-only">
+          Filter by role
+        </label>
+        <select id="role-filter" #rolesFilter [value]='roleFilter()??""' (change)='filterByRole(rolesFilter.value)'
+          [disabled]="isLoading()||isLoadingRoles() || !!rolesError()"
+          class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:w-auto">
+          <option value="">All roles</option>
+          @for(role of roles();track role.id){
+          <option [value]='role.name'>
+            {{role.name}}
+          </option>
+          }
+        </select>
+        @if(rolesError()){
+        <div role="alert" class="flex flex-col items-center justify-center gap-3 text-center">
+          <p class="text-xs font-medium text-red-600">{{rolesError()}}</p>
+        </div>}
+      </div>
     </div>
     @if (isLoading()) {
     <div role="status" class="flex items-center justify-center gap-3 p-8 text-sm text-slate-500">
