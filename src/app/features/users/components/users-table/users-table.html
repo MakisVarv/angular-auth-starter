@@ -9,7 +9,7 @@
         <button [disabled]="isLoading()"
           class="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-slate-900"
           type="button" (click)="sortRequested.emit(column.field)">
-          column.label {{ sortField()===column.field? sortDirection() === 'asc' ? '↑' : '↓' :''}}
+          {{column.label}} {{ sortField()===column.field? sortDirection() === 'asc' ? '↑' : '↓' :''}}
         </button>
       </th>
       }
