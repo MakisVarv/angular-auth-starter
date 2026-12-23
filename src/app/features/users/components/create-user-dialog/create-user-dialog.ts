@@ -10,6 +10,7 @@ import { UsersService } from '../../services/users';
 import { UserRequest } from '../../types';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { getApiErrorMessage } from '../../../../shared/api/api-error.utils';
 
 export interface CreateUserDialogData {
   roles: Role[];
@@ -89,8 +90,8 @@ export class CreateUserDialog {
         next: (user) => {
           this.dialogRef.close(user);
         },
-        error: (error) => {
-          this.error.set(error);
+        error: (error: unknown) => {
+          this.error.set(getApiErrorMessage(error));
         },
       });
   }

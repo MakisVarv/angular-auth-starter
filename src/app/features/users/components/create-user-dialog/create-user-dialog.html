@@ -46,7 +46,15 @@
         <p class="text-sm text-red-600">Role is required.</p>
         }
       </div>
-      @if(error()){<p class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+      @if (
+      userForm.hasError('password_mismatch') &&
+      userForm.controls.confirm_password.touched
+      ) {
+      <p role="alert" class="sm:col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        Passwords don't match!
+      </p>
+      }
+      @if(error()){<p class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2">
         {{error()}}
       </p>}
       <div class="flex justify-end gap-3 border-t border-slate-200
