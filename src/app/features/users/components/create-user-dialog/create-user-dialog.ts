@@ -63,6 +63,7 @@ export class CreateUserDialog {
   );
 
   onSubmit() {
+    this.error.set('');
     this.userForm.markAllAsTouched();
     if (!this.userForm.valid) {
       return;
