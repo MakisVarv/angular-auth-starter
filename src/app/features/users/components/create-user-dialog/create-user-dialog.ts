@@ -66,6 +66,10 @@ export class CreateUserDialog {
     if (!this.userForm.valid) {
       return;
     }
+    if (this.isSubmitting()) {
+      return;
+    }
+    this.isSubmitting.set(true);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { confirm_password, ...userDetails } = this.userForm.getRawValue();
 
