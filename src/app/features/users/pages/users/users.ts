@@ -16,7 +16,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RolesService } from '../../../../shared/services/roles';
 import { UsersTable } from '../../components/users-table/users-table';
-
+import { Dialog } from '@angular/cdk/dialog';
+import {
+  CreateUserDialog,
+  CreateUserDialogData,
+} from '../../components/create-user-dialog/create-user-dialog';
+import { Store } from '@ngrx/store';
+import { selectCurrentUser } from '../../../auth/store/auth.selectors';
+import { hasPermission } from '../../../access-control/authorization';
 @Component({
   imports: [ReactiveFormsModule, UsersTable],
   selector: 'app-users',
@@ -26,7 +33,7 @@ import { UsersTable } from '../../components/users-table/users-table';
 export class Users implements OnInit {
   private readonly userService = inject(UsersService);
   private readonly roleService = inject(RolesService);
-
+  private readonly userDialog = inject(Dialog);
   readonly isLoading = signal(false);
   readonly isLoadingRoles = signal(false);
   readonly users = signal<User[]>([]);
@@ -45,6 +52,11 @@ export class Users implements OnInit {
   private readonly params = new Subject<UsersQueryParams>();
   readonly searchControl = new FormControl('', { nonNullable: true });
   protected readonly Math = Math;
+  private readonly store = inject(Store);
+  readonly currentUser = this.store.selectSignal(selectCurrentUser);
+  readonly canCreateUser = computed(() => {
+    return hasPermission(this.currentUser(), 'user.create');
+  });
   readonly sortParam = computed(() => {
     return this.sortDirection() === 'desc' ? '-' + this.sortField() : this.sortField();
   });
@@ -174,5 +186,21 @@ export class Users implements OnInit {
     }
     this.requestedPage.set(1);
     this.loadUsers();
+  }
+  openCreateUserDialog() {
+    const dialogRef = this.userDialog.open(CreateUserDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90dvh',
+      disableClose: true,
+      data: {
+        roles: this.roles(),
+      } satisfies CreateUserDialogData,
+    });
+    dialogRef.closed.subscribe((user) => {
+      if (user) {
+        this.loadUsers();
+      }
+    });
   }
 }
