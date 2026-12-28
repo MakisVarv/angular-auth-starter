@@ -5,8 +5,8 @@
       <p class="mt-1 text-sm text-slate-500"> {{subTitle}} </p>
     </div>
     @if(canCreateUser()){
-    <button (click)='openCreateUserDialog()' [disabled]="isLoadingRoles()||rolesError()"
-      class="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300">
+    <button (click)='openCreateUserDialog()' [disabled]="isLoadingRoles() || !!rolesError() || roles().length === 0"
+      class="inline-flex items-center disabled:cursor-not-allowed disabled:opacity-50 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-300">
       Create User
     </button>
     }
@@ -68,7 +68,8 @@
     </div>
     } @else {
     <app-users-table [users]='users()' [sortField]='sortField()' [sortDirection]='sortDirection()'
-      [isLoading]='isLoading()' (sortRequested)='sortBy($event)' />
+      [isLoading]='isLoading()' (sortRequested)='sortBy($event)' [editableUserIds]='editableUserIds()'
+      (editRequested)="openEditUserDialog($event)" />
     }
     @if (pagination(); as page) {
     <div

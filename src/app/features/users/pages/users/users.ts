@@ -23,7 +23,8 @@ import {
 } from '../../components/create-user-dialog/create-user-dialog';
 import { Store } from '@ngrx/store';
 import { selectCurrentUser } from '../../../auth/store/auth.selectors';
-import { hasPermission } from '../../../access-control/authorization';
+import { canManageUser, hasPermission } from '../../../access-control/authorization';
+import { EditUserDialog } from '../../components/edit-user-dialog/edit-user-dialog';
 @Component({
   imports: [ReactiveFormsModule, UsersTable],
   selector: 'app-users',
@@ -56,6 +57,17 @@ export class Users implements OnInit {
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
   readonly canCreateUser = computed(() => {
     return hasPermission(this.currentUser(), 'user.create');
+  });
+  readonly editableUserIds = computed<ReadonlySet<string>>(() => {
+    const actor = this.currentUser();
+
+    if (!actor || !hasPermission(actor, 'user.update')) {
+      return new Set<string>();
+    }
+    const editableUsers = this.users()
+      .filter((user) => canManageUser(actor, user))
+      .map((user) => user.id);
+    return new Set<string>(editableUsers);
   });
   readonly sortParam = computed(() => {
     return this.sortDirection() === 'desc' ? '-' + this.sortField() : this.sortField();
@@ -196,6 +208,20 @@ export class Users implements OnInit {
       data: {
         roles: this.roles(),
       } satisfies CreateUserDialogData,
+    });
+    dialogRef.closed.subscribe((user) => {
+      if (user) {
+        this.loadUsers();
+      }
+    });
+  }
+  openEditUserDialog(user: User) {
+    const dialogRef = this.userDialog.open(EditUserDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90dvh',
+      disableClose: true,
+      data: user,
     });
     dialogRef.closed.subscribe((user) => {
       if (user) {
