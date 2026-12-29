@@ -68,8 +68,8 @@
     </div>
     } @else {
     <app-users-table [users]='users()' [sortField]='sortField()' [sortDirection]='sortDirection()'
-      [isLoading]='isLoading()' (sortRequested)='sortBy($event)' [editableUserIds]='editableUserIds()'
-      (editRequested)="openEditUserDialog($event)" />
+      [isLoading]='isLoading()' (sortRequested)='sortBy($event)' (viewRequested)='openUserDetails($event)'
+      [editableUserIds]='editableUserIds()' (editRequested)="openEditUserDialog($event)" />
     }
     @if (pagination(); as page) {
     <div

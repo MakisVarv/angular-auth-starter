@@ -25,6 +25,7 @@ import { Store } from '@ngrx/store';
 import { selectCurrentUser } from '../../../auth/store/auth.selectors';
 import { canManageUser, hasPermission } from '../../../access-control/authorization';
 import { EditUserDialog } from '../../components/edit-user-dialog/edit-user-dialog';
+import { Router } from '@angular/router';
 @Component({
   imports: [ReactiveFormsModule, UsersTable],
   selector: 'app-users',
@@ -55,6 +56,7 @@ export class Users implements OnInit {
   protected readonly Math = Math;
   private readonly store = inject(Store);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
+  private readonly router = inject(Router);
   readonly canCreateUser = computed(() => {
     return hasPermission(this.currentUser(), 'user.create');
   });
@@ -228,5 +230,10 @@ export class Users implements OnInit {
         this.loadUsers();
       }
     });
+  }
+  openUserDetails(user: User) {
+    if (user) {
+      this.router.navigate(['/users', user.id]);
+    }
   }
 }

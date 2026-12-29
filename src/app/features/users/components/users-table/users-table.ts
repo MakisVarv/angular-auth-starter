@@ -16,6 +16,7 @@ export class UsersTable {
   readonly editableUserIds = input.required<ReadonlySet<string>>();
   readonly sortRequested = output<UserSortField>();
   readonly editRequested = output<User>();
+  readonly viewRequested = output<User>();
   readonly columns: { label: string; field: UserSortField }[] = [
     { label: 'First Name', field: 'first_name' },
     { label: 'Last Name', field: 'last_name' },
