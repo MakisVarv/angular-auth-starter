@@ -27,6 +27,8 @@ export class UserDetails implements OnInit {
         filter((id) => id !== null),
         switchMap((id) => {
           this.isLoading.set(true);
+          this.error.set('');
+          this.user.set(null);
           return this.userService.getUser(id).pipe(
             catchError((error: unknown) => {
               this.error.set(getApiErrorMessage(error));
