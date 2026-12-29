@@ -1,0 +1,106 @@
+<div class="mx-auto max-w-4xl">
+  <a routerLink="/users"
+    class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition hover:text-slate-900">
+    {{back}}
+  </a>
+  @if (isLoading()) {
+  <div role="status" class="flex items-center justify-center gap-3 p-8 text-sm text-slate-500">
+    <div class="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700"></div>
+    <span>Loading user...</span>
+  </div>
+  } @else if (error()) {
+  <div role="alert"
+    class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-6 text-center">
+    <p class="text-sm font-medium text-red-700">{{error()}}</p>
+  </div>
+  } @else if (user(); as selectedUser) {
+  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-col gap-4 border-b border-slate-200 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-900">
+          User Details
+        </h1>
+
+        <p class="mt-1 text-sm text-slate-500">
+          View and manage this user account.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="border-b border-slate-200 p-6">
+      <div class="flex items-center gap-4">
+        <div
+          class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-lg font-semibold text-slate-700">
+          {{`${selectedUser.first_name.charAt(0).toUpperCase()}${selectedUser.last_name.charAt(0).toUpperCase()}`}}
+        </div>
+
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">
+            {{`${selectedUser.first_name} ${selectedUser.last_name}`}}
+          </h2>
+
+          <p class="text-sm text-slate-500">{{selectedUser.email}}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-6 p-6 sm:grid-cols-2">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">
+          First name
+        </p>
+        <p class="mt-1 text-sm font-medium text-slate-900">
+          {{selectedUser.first_name}}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">
+          Last name
+        </p>
+        <p class="mt-1 text-sm font-medium text-slate-900">
+          {{selectedUser.last_name}}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">
+          Email
+        </p>
+        <p class="mt-1 text-sm text-slate-700">{{selectedUser.email}}</p>
+      </div>
+
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">
+          Phone
+        </p>
+        <p class="mt-1 text-sm text-slate-700">
+          {{selectedUser.phone ?? '—'}}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">
+          Role
+        </p>
+
+        <span class="mt-1 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+          {{selectedUser.role.name}}
+        </span>
+      </div>
+
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">
+          Status
+        </p>
+        <span class="rounded-full px-2.5 py-1 text-xs font-medium" [class]="selectedUser.is_active
+            ? 'bg-emerald-50 text-emerald-700'
+            : 'bg-slate-100 text-slate-500'">
+          {{ selectedUser.is_active ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    </div>
+  </div>
+  }
+</div>
