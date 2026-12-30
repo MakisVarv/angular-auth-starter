@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { UsersService } from '../../services/users';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Role, User } from '../../../../shared/models/types';
 import { catchError, EMPTY, filter, finalize, map, switchMap } from 'rxjs';
@@ -29,6 +29,7 @@ export class UserDetails implements OnInit {
   back = '← Back to Users';
   readonly userService = inject(UsersService);
   readonly route = inject(ActivatedRoute);
+  readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly roleService = inject(RolesService);
   readonly roles = signal<Role[]>([]);
@@ -36,6 +37,8 @@ export class UserDetails implements OnInit {
   readonly isLoadingRoles = signal(false);
   readonly error = signal('');
   readonly statusError = signal('');
+  readonly isDeleting = signal(false);
+  readonly deleteError = signal('');
   isLoading = signal(false);
   isUpdatingStatus = signal(false);
   readonly user = signal<User | null>(null);
@@ -59,6 +62,15 @@ export class UserDetails implements OnInit {
       return false;
     }
     return hasPermission(actor, 'user.change_role') && canManageUser(actor, target);
+  });
+  readonly canDeleteUser = computed(() => {
+    const actor = this.currentUser();
+    const target = this.user();
+
+    if (!actor || !target) {
+      return false;
+    }
+    return hasPermission(actor, 'user.delete') && canManageUser(actor, target);
   });
   readonly assignableRoles = computed(() => {
     const actor = this.currentUser();
@@ -153,6 +165,54 @@ export class UserDetails implements OnInit {
 
         if (updatedUser.id === currentId) {
           this.user.set(updatedUser);
+        }
+      });
+  }
+
+  deleteUserRequest() {
+    const user = this.user();
+    if (
+      !user ||
+      !this.canDeleteUser() ||
+      user.is_active ||
+      this.isDeleting() ||
+      this.isUpdatingStatus()
+    ) {
+      return;
+    }
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90dvh',
+      disableClose: true,
+      data: {
+        title: 'Delete User',
+        message: `Delete User ${user.first_name} ${user.last_name}? This action cannot be undone.`,
+        cancelLabel: 'Cancel',
+        confirmLabel: 'Confirm',
+      } satisfies ConfirmDialogData,
+    });
+    dialogRef.closed
+      .pipe(
+        filter((confirmation) => confirmation === true),
+        switchMap(() => {
+          this.isDeleting.set(true);
+          this.deleteError.set('');
+          return this.userService.deleteUser(user.id).pipe(
+            catchError((error: unknown) => {
+              this.deleteError.set(getApiErrorMessage(error));
+              return EMPTY;
+            }),
+            finalize(() => this.isDeleting.set(false)),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        const currentId = this.route.snapshot.paramMap.get('userId');
+
+        if (user.id === currentId) {
+          this.router.navigate(['/users']);
         }
       });
   }
