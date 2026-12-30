@@ -25,6 +25,19 @@
           View and manage this user account.
         </p>
       </div>
+      @if (canChangeStatus()){
+      <div class="flex flex-col items-end gap-2">
+        <button type='button' [disabled]='isUpdatingStatus()' (click)='changeStatusRequest()'
+          class='w-22 text-sm  px-3 py-2 font-medium hover:rounded-lg hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
+          [class]=" selectedUser.is_active?' hover:bg-red-700 text-red-600' : 'hover:bg-emerald-700 text-emerald-600'">
+          {{isUpdatingStatus() ? " Updating..." : selectedUser.is_active? "Deactivate" :"Activate"}} </button>
+        @if (statusError()) {
+        <p role="alert" class="mt-2 text-sm text-red-600">
+          {{ statusError() }}
+        </p>
+        }
+      </div>
+      }
 
     </div>
 
@@ -76,8 +89,7 @@
           Phone
         </p>
         <p class="mt-1 text-sm text-slate-700">
-          {{selectedUser.phone ?? '—'}}
-        </p>
+          {{selectedUser.phone ?? ' —'}} </p>
       </div>
 
       <div>
