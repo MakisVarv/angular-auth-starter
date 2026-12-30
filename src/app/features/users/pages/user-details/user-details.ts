@@ -62,11 +62,13 @@ export class UserDetails implements OnInit {
   });
   readonly assignableRoles = computed(() => {
     const actor = this.currentUser();
-    if (this.isLoadingRoles() || !actor) {
+    const target = this.user();
+
+    if (this.isLoadingRoles() || !actor || !target) {
       return [];
     }
 
-    return this.roles().filter((role) => canAssignRole(actor, role));
+    return this.roles().filter((role) => canAssignRole(actor, role) && role.id !== target.role.id);
   });
   ngOnInit(): void {
     this.route.paramMap
