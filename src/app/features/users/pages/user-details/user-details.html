@@ -25,19 +25,34 @@
           View and manage this user account.
         </p>
       </div>
-      @if (canChangeStatus()){
-      <div class="flex flex-col items-end gap-2">
-        <button type='button' [disabled]='isUpdatingStatus()' (click)='changeStatusRequest()'
-          class='w-22 text-sm  px-3 py-2 font-medium hover:rounded-lg hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
-          [class]=" selectedUser.is_active?' hover:bg-red-700 text-red-600' : 'hover:bg-emerald-700 text-emerald-600'">
-          {{isUpdatingStatus() ? " Updating..." : selectedUser.is_active? "Deactivate" :"Activate"}} </button>
-        @if (statusError()) {
+      <div class="flex items-center gap-2">
+        @if(canChangeRole()){
+        <div class="flex flex-col items-end gap-2">
+          <button type="button" (click)='changeRoleRequest()'
+            class="text-sm px-3 py-2 font-medium text-slate-600 hover:rounded-lg hover:bg-slate-600 hover:text-white">
+            Change Role
+          </button>
+        </div>
+        @if(rolesError()){
         <p role="alert" class="mt-2 text-sm text-red-600">
-          {{ statusError() }}
+          {{ rolesError() }}
         </p>
         }
+        }
+        @if (canChangeStatus()){
+        <div class="flex flex-col items-end gap-2">
+          <button type='button' [disabled]='isUpdatingStatus()' (click)='changeStatusRequest()'
+            class='w-22 text-sm  px-3 py-2 font-medium hover:rounded-lg hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
+            [class]=" selectedUser.is_active?' hover:bg-red-700 text-red-600' : 'hover:bg-emerald-700 text-emerald-600'">
+            {{isUpdatingStatus() ? " Updating..." : selectedUser.is_active? "Deactivate" :"Activate"}} </button>
+          @if (statusError()) {
+          <p role="alert" class="mt-2 text-sm text-red-600">
+            {{ statusError() }}
+          </p>
+          }
+        </div>
+        }
       </div>
-      }
 
     </div>
 

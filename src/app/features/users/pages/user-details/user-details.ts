@@ -2,17 +2,22 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { UsersService } from '../../services/users';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { User } from '../../../../shared/models/types';
+import { Role, User } from '../../../../shared/models/types';
 import { catchError, EMPTY, filter, finalize, map, switchMap } from 'rxjs';
 import { getApiErrorMessage } from '../../../../shared/api/api-error.utils';
 import { Store } from '@ngrx/store';
-import { hasPermission, canManageUser } from '../../../access-control/authorization';
+import { hasPermission, canManageUser, canAssignRole } from '../../../access-control/authorization';
 import { selectCurrentUser } from '../../../auth/store/auth.selectors';
 import { Dialog } from '@angular/cdk/dialog';
 import {
   ConfirmDialog,
   ConfirmDialogData,
 } from '../../../../shared/components/dialogs/confirm-dialog/confirm-dialog';
+import { RolesService } from '../../../../shared/services/roles';
+import {
+  ChangeRoleDialog,
+  ChangeRoleDialogData,
+} from '../../components/change-role-dialog/change-role-dialog';
 
 @Component({
   imports: [RouterLink],
@@ -25,6 +30,10 @@ export class UserDetails implements OnInit {
   readonly userService = inject(UsersService);
   readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly roleService = inject(RolesService);
+  readonly roles = signal<Role[]>([]);
+  readonly rolesError = signal<string | null>(null);
+  readonly isLoadingRoles = signal(false);
   readonly error = signal('');
   readonly statusError = signal('');
   isLoading = signal(false);
@@ -32,7 +41,7 @@ export class UserDetails implements OnInit {
   readonly user = signal<User | null>(null);
   private readonly store = inject(Store);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
-  private readonly confirmDialog = inject(Dialog);
+  private readonly dialog = inject(Dialog);
   readonly canChangeStatus = computed(() => {
     const actor = this.currentUser();
     const target = this.user();
@@ -41,6 +50,23 @@ export class UserDetails implements OnInit {
       return false;
     }
     return hasPermission(actor, 'user.update') && canManageUser(actor, target);
+  });
+  readonly canChangeRole = computed(() => {
+    const actor = this.currentUser();
+    const target = this.user();
+
+    if (!actor || !target) {
+      return false;
+    }
+    return hasPermission(actor, 'user.change_role') && canManageUser(actor, target);
+  });
+  readonly assignableRoles = computed(() => {
+    const actor = this.currentUser();
+    if (this.isLoadingRoles() || !actor) {
+      return [];
+    }
+
+    return this.roles().filter((role) => canAssignRole(actor, role));
   });
   ngOnInit(): void {
     this.route.paramMap
@@ -65,13 +91,34 @@ export class UserDetails implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((user) => this.user.set(user));
+    if (hasPermission(this.currentUser(), 'user.change_role')) {
+      this.loadRoles();
+    }
+  }
+  loadRoles() {
+    this.isLoadingRoles.set(true);
+    this.rolesError.set(null);
+    this.roleService
+      .getRoles()
+      .pipe(
+        finalize(() => {
+          this.isLoadingRoles.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (response) => {
+          this.roles.set(response);
+        },
+        error: () => this.rolesError.set('Could not fetch roles'),
+      });
   }
   changeStatusRequest() {
     const user = this.user();
     if (!user) {
       return;
     }
-    const dialogRef = this.confirmDialog.open(ConfirmDialog, {
+    const dialogRef = this.dialog.open(ConfirmDialog, {
       width: '640px',
       maxWidth: '95vw',
       maxHeight: '90dvh',
@@ -99,6 +146,33 @@ export class UserDetails implements OnInit {
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((user) => this.user.set(user));
+      .subscribe((updatedUser) => {
+        const currentId = this.route.snapshot.paramMap.get('userId');
+
+        if (updatedUser.id === currentId) {
+          this.user.set(updatedUser);
+        }
+      });
+  }
+  changeRoleRequest() {
+    const user = this.user();
+    if (!user) {
+      return;
+    }
+    const dialogRef = this.dialog.open<User>(ChangeRoleDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90dvh',
+      disableClose: true,
+      data: {
+        user: user,
+        assignableRoles: this.assignableRoles(),
+      } satisfies ChangeRoleDialogData,
+    });
+    dialogRef.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((updatedUser) => {
+      if (updatedUser && updatedUser.id === this.route.snapshot.paramMap.get('userId')) {
+        this.user.set(updatedUser);
+      }
+    });
   }
 }
