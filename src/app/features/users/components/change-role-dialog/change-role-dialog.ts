@@ -26,10 +26,7 @@ export class ChangeRoleDialog {
   isSubmitting = signal(false);
   title = 'Change Role';
 
-  subTitle = computed(() => {
-    const user = this.data.user;
-    return `Change the role assigned to ${user.first_name} ${user.last_name}.`;
-  });
+  readonly subTitle = `Change the role assigned to ${this.data.user.first_name} ${this.data.user.last_name}.`;
   readonly changeRoleForm = new FormGroup({
     role_id: new FormControl('', {
       nonNullable: true,
