@@ -3,8 +3,9 @@ import { User, Role } from '../../../../shared/models/types';
 import { DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
 import { UsersService } from '../../services/users';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { catchError, EMPTY, finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { getApiErrorMessage } from '../../../../shared/api/api-error.utils';
 
 export interface ChangeRoleDialogData {
   user: User;
@@ -44,12 +45,17 @@ export class ChangeRoleDialog {
     if (this.isSubmitting()) {
       return;
     }
-    this.isSubmitting.set(true);
     const user = this.data.user;
     const { role_id } = this.changeRoleForm.getRawValue();
+    if (user.role.id === role_id) return;
+    this.isSubmitting.set(true);
     this.userService
       .changeUserRole(user.id, role_id)
       .pipe(
+        catchError((error: unknown) => {
+          this.error.set(getApiErrorMessage(error));
+          return EMPTY;
+        }),
         finalize(() => this.isSubmitting.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
