@@ -20,7 +20,7 @@ import {
   changePasswordFailed,
 } from '../store/auth.actions';
 import { LoginCredentials, LoginResponse, ChangePasswordData } from '../types';
-import { User } from '../../users/types';
+import { User } from '../../../shared/models/types';
 
 describe('AuthFacade', () => {
   let facade: AuthFacade;

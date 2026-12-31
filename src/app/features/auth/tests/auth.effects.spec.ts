@@ -16,8 +16,8 @@ import {
 import { Auth } from '../services/auth';
 import { Token } from '../services/token';
 import { TokenRefresh } from '../services/token-refresh';
-import { User } from '../../users/types';
 import { RefreshTokenResponse } from '../types';
+import { User } from '../../../shared/models/types';
 
 describe('logoutEffect', () => {
   let actions$: Subject<Action>;

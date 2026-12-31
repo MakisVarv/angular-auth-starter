@@ -9,7 +9,7 @@ import { guestGuard } from '../guards/guest-guard';
 import { permissionGuard } from '../guards/permission-guard';
 import { authReducer } from '../store/auth.reducer';
 import { restoreSessionFailed, restoreSessionSucceeded } from '../store/auth.actions';
-import { User } from '../../users/types';
+import { User } from '../../../shared/models/types';
 
 describe('Authentication guards', () => {
   let store: Store;
