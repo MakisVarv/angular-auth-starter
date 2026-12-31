@@ -27,24 +27,25 @@ import {
 })
 export class UserDetails implements OnInit {
   back = '← Back to Users';
-  readonly userService = inject(UsersService);
   readonly route = inject(ActivatedRoute);
   readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly store = inject(Store);
+  readonly currentUser = this.store.selectSignal(selectCurrentUser);
+  readonly user = signal<User | null>(null);
+  readonly userService = inject(UsersService);
+  readonly error = signal('');
+  readonly isLoading = signal(false);
+  readonly isUpdatingStatus = signal(false);
+  readonly statusError = signal('');
+  readonly isDeleting = signal(false);
+  readonly deleteError = signal('');
   private readonly roleService = inject(RolesService);
   readonly roles = signal<Role[]>([]);
   readonly rolesError = signal<string | null>(null);
   readonly isLoadingRoles = signal(false);
-  readonly error = signal('');
-  readonly statusError = signal('');
-  readonly isDeleting = signal(false);
-  readonly deleteError = signal('');
-  isLoading = signal(false);
-  isUpdatingStatus = signal(false);
-  readonly user = signal<User | null>(null);
-  private readonly store = inject(Store);
-  readonly currentUser = this.store.selectSignal(selectCurrentUser);
   private readonly dialog = inject(Dialog);
+  readonly isMutationPending = computed(() => this.isDeleting() || this.isUpdatingStatus());
   readonly canChangeStatus = computed(() => {
     const actor = this.currentUser();
     const target = this.user();

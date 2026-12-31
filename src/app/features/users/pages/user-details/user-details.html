@@ -27,7 +27,7 @@
       </div>
       <div class="flex items-center gap-2">
         @if(canDeleteUser() && !selectedUser.is_active){
-        <button type="button" (click)='deleteUserRequest()' [disabled]='isDeleting() || isUpdatingStatus()'
+        <button type="button" (click)='deleteUserRequest()' [disabled]='isMutationPending()'
           class="text-sm px-3 py-2 font-medium text-red-600 hover:rounded-lg hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
           {{isDeleting()?"Deleting...":"Delete"}}
         </button>
@@ -40,7 +40,7 @@
         @if(canChangeRole()){
         <div class="flex flex-col items-end gap-2">
           <button type="button" (click)='changeRoleRequest()'
-            [disabled]="!!rolesError() || isLoadingRoles() || assignableRoles().length === 0 || isDeleting()"
+            [disabled]="isMutationPending() || !!rolesError() || isLoadingRoles() || assignableRoles().length === 0 || isDeleting()"
             class="text-sm px-3 py-2 font-medium text-slate-600 hover:rounded-lg hover:bg-slate-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
             Change Role
           </button>
@@ -53,7 +53,7 @@
         }
         @if (canChangeStatus()){
         <div class="flex flex-col items-end gap-2">
-          <button type='button' [disabled]='isUpdatingStatus()||isDeleting()' (click)='changeStatusRequest()'
+          <button type='button' [disabled]="isMutationPending()" (click)='changeStatusRequest()'
             class='w-22 text-sm  px-3 py-2 font-medium hover:rounded-lg hover:text-white disabled:cursor-not-allowed disabled:opacity-50'
             [class]=" selectedUser.is_active?' hover:bg-red-700 text-red-600' : 'hover:bg-emerald-700 text-emerald-600'">
             {{isUpdatingStatus() ? " Updating..." : selectedUser.is_active? "Deactivate" :"Activate"}} </button>

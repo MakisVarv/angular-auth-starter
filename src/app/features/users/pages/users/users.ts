@@ -23,7 +23,7 @@ import {
 } from '../../components/create-user-dialog/create-user-dialog';
 import { Store } from '@ngrx/store';
 import { selectCurrentUser } from '../../../auth/store/auth.selectors';
-import { canManageUser, hasPermission } from '../../../access-control/authorization';
+import { canAssignRole, canManageUser, hasPermission } from '../../../access-control/authorization';
 import { EditUserDialog } from '../../components/edit-user-dialog/edit-user-dialog';
 import { Router } from '@angular/router';
 @Component({
@@ -40,6 +40,15 @@ export class Users implements OnInit {
   readonly isLoadingRoles = signal(false);
   readonly users = signal<User[]>([]);
   readonly roles = signal<Role[]>([]);
+  readonly assignableRoles = computed(() => {
+    const actor = this.currentUser();
+
+    if (this.isLoadingRoles() || !actor) {
+      return [];
+    }
+
+    return this.roles().filter((role) => canAssignRole(actor, role));
+  });
   readonly error = signal<string | null>(null);
   readonly rolesError = signal<string | null>(null);
   readonly pagination = signal<Pagination | null>(null);
@@ -208,7 +217,7 @@ export class Users implements OnInit {
       maxHeight: '90dvh',
       disableClose: true,
       data: {
-        roles: this.roles(),
+        roles: this.assignableRoles(),
       } satisfies CreateUserDialogData,
     });
     dialogRef.closed.subscribe((user) => {
