@@ -32,6 +32,14 @@ export const routes: Routes = [
             canActivate: [permissionGuard(['dashboard.read'])],
           },
           {
+            path: 'accessControl',
+            loadComponent: () =>
+              import('./features/access-control/pages/access-management/access-management').then(
+                (m) => m.AccessManagement,
+              ),
+            canActivate: [permissionGuard(['role.read'])],
+          },
+          {
             path: 'users',
             loadComponent: () => import('./features/users/pages/users/users').then((m) => m.Users),
             canActivate: [permissionGuard(['user.read'])],

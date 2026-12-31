@@ -1,0 +1,57 @@
+<div class="mx-auto w-full max-w-350">
+  @if(isLoading()){
+  <div role="status" class="flex min-h-75 items-center justify-center">
+    <p class="text-sm text-slate-500">Loading access management...</p>
+  </div>
+  }@else if(error()){
+  <div role="alert"
+    class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-red-100 bg-red-50 p-6 text-center">
+    <p class="text-sm font-medium text-red-700">{{error()}}</p>
+  </div>
+  }@else {
+
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold text-slate-900">
+      Access Management
+    </h1>
+
+    <p class="mt-1 text-sm text-slate-500">
+      Manage roles and their assigned permissions.
+    </p>
+  </div>
+  <div class="grid gap-6  lg:grid-cols-[360px_minmax(0,1fr)]">
+    <div>
+      <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900">
+              Roles
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500">
+              Select a role to manage its permissions.
+            </p>
+          </div>
+        </div>
+        <div class="space-y-2 p-4">
+          @for(role of roles();track role.id){
+          <div class='flex w-full items-center justify-between rounded-xl border px-4 py-3 transition'
+            [class]="selectedRoleId()===role.id ?  'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white hover:bg-slate-50'">
+            <button type="button" class="min-w-0 flex-1 text-left" (click)=' selectedRoleId.set(role.id)'>
+              <p class="font-medium text-slate-900">{{role.name}}</p>
+              <p class="mt-1 truncate text-sm text-slate-500">
+                {{role.description ?? ''}}
+              </p>
+            </button>
+          </div>
+          }@empty {
+          <p class="text-sm text-slate-500">
+            No roles available.
+          </p>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+  }
+</div>
