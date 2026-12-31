@@ -121,7 +121,7 @@ export class UserDetails implements OnInit {
   }
   changeStatusRequest() {
     const user = this.user();
-    if (!user) {
+    if (!user || this.isMutationPending() || !this.canChangeStatus()) {
       return;
     }
     const dialogRef = this.dialog.open(ConfirmDialog, {
@@ -163,13 +163,7 @@ export class UserDetails implements OnInit {
 
   deleteUserRequest() {
     const user = this.user();
-    if (
-      !user ||
-      !this.canDeleteUser() ||
-      user.is_active ||
-      this.isDeleting() ||
-      this.isUpdatingStatus()
-    ) {
+    if (!user || !this.canDeleteUser() || user.is_active || this.isMutationPending()) {
       return;
     }
     const dialogRef = this.dialog.open(ConfirmDialog, {
@@ -210,7 +204,13 @@ export class UserDetails implements OnInit {
   }
   changeRoleRequest() {
     const user = this.user();
-    if (!user) {
+    if (
+      !user ||
+      this.isMutationPending() ||
+      this.assignableRoles().length === 0 ||
+      !this.canChangeRole() ||
+      !!this.rolesError()
+    ) {
       return;
     }
     const dialogRef = this.dialog.open<User>(ChangeRoleDialog, {
