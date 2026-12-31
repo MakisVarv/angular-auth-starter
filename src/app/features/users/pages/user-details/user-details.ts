@@ -46,32 +46,23 @@ export class UserDetails implements OnInit {
   readonly isLoadingRoles = signal(false);
   private readonly dialog = inject(Dialog);
   readonly isMutationPending = computed(() => this.isDeleting() || this.isUpdatingStatus());
-  readonly canChangeStatus = computed(() => {
+  readonly canManageTargetUser = computed(() => {
     const actor = this.currentUser();
     const target = this.user();
 
     if (!actor || !target) {
       return false;
     }
-    return hasPermission(actor, 'user.update') && canManageUser(actor, target);
+    return canManageUser(actor, target);
+  });
+  readonly canChangeStatus = computed(() => {
+    return hasPermission(this.currentUser(), 'user.update') && this.canManageTargetUser();
   });
   readonly canChangeRole = computed(() => {
-    const actor = this.currentUser();
-    const target = this.user();
-
-    if (!actor || !target) {
-      return false;
-    }
-    return hasPermission(actor, 'user.change_role') && canManageUser(actor, target);
+    return hasPermission(this.currentUser(), 'user.change_role') && this.canManageTargetUser();
   });
   readonly canDeleteUser = computed(() => {
-    const actor = this.currentUser();
-    const target = this.user();
-
-    if (!actor || !target) {
-      return false;
-    }
-    return hasPermission(actor, 'user.delete') && canManageUser(actor, target);
+    return hasPermission(this.currentUser(), 'user.delete') && this.canManageTargetUser();
   });
   readonly assignableRoles = computed(() => {
     const actor = this.currentUser();
