@@ -16,6 +16,8 @@ export function isProtectedRole(role: Role): boolean {
 }
 
 export function canManageUser(actor: User, target: User): boolean {
+  if (actor.id === target.id) return false;
+
   if (actor.role.level === MAX_ROLE_LEVEL) return true;
 
   return actor.role.level > target.role.level;
