@@ -211,7 +211,7 @@ export class Users implements OnInit {
     this.loadUsers();
   }
   openCreateUserDialog() {
-    const dialogRef = this.userDialog.open(CreateUserDialog, {
+    const dialogRef = this.userDialog.open<User>(CreateUserDialog, {
       width: '640px',
       maxWidth: '95vw',
       maxHeight: '90dvh',
@@ -220,21 +220,21 @@ export class Users implements OnInit {
         roles: this.assignableRoles(),
       } satisfies CreateUserDialogData,
     });
-    dialogRef.closed.subscribe((user) => {
+    dialogRef.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
       if (user) {
         this.loadUsers();
       }
     });
   }
   openEditUserDialog(user: User) {
-    const dialogRef = this.userDialog.open(EditUserDialog, {
+    const dialogRef = this.userDialog.open<User>(EditUserDialog, {
       width: '640px',
       maxWidth: '95vw',
       maxHeight: '90dvh',
       disableClose: true,
       data: user,
     });
-    dialogRef.closed.subscribe((user) => {
+    dialogRef.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
       if (user) {
         this.loadUsers();
       }
