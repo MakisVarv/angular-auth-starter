@@ -5,6 +5,12 @@ import { finalize } from 'rxjs';
 import { Role } from '../../../../shared/models/types';
 import { RolesService } from '../../../../shared/services/roles';
 import { selectCurrentUser } from '../../../auth/store/auth.selectors';
+import {
+  CreateRoleDialog,
+  CreateRoleDialogData,
+} from '../../components/create-role-dialog/create-role-dialog';
+import { Dialog } from '@angular/cdk/dialog';
+import { hasPermission, MAX_ROLE_LEVEL } from '../../authorization';
 
 @Component({
   imports: [],
@@ -26,6 +32,12 @@ export class AccessManagement implements OnInit {
     const role = this.roles().find((r) => r.id === this.selectedRoleId());
     return role ?? null;
   });
+  readonly canCreateRole = computed(() => {
+    const user = this.currentUser();
+    if (user == null) return false;
+    return hasPermission(user, 'role.create');
+  });
+  private readonly dialog = inject(Dialog);
   ngOnInit(): void {
     this.loadRoles();
   }
@@ -47,5 +59,25 @@ export class AccessManagement implements OnInit {
         },
         error: () => this.error.set('Could not fetch roles'),
       });
+  }
+
+  openCreateRoleDialog() {
+    const user = this.currentUser();
+    if (!user) return;
+    const dialogRef = this.dialog.open<Role>(CreateRoleDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90dvh',
+      autoFocus: 'dialog',
+      disableClose: true,
+      data: {
+        maxLevel: user.role.level === MAX_ROLE_LEVEL ? user.role.level : user.role.level - 1,
+      } as CreateRoleDialogData,
+    });
+    dialogRef.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((role) => {
+      if (role) {
+        this.loadRoles();
+      }
+    });
   }
 }
