@@ -72,7 +72,7 @@ export class AccessManagement implements OnInit {
       disableClose: true,
       data: {
         maxLevel: user.role.level === MAX_ROLE_LEVEL ? user.role.level : user.role.level - 1,
-      } as CreateRoleDialogData,
+      } satisfies CreateRoleDialogData,
     });
     dialogRef.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((role) => {
       if (role) {

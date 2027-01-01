@@ -14,7 +14,19 @@
       <input id="level" type="number" formControlName="level" min="1" [max]="data.maxLevel" step="1" placeholder="Level"
         class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2.5
                text-slate-900 outline-none focus:border-blue-500" />
-
+      @if (roleForm.controls.level.touched && roleForm.controls.level.invalid) {
+      <p class="mb-3 text-sm text-red-600">
+        @if (roleForm.controls.level.hasError('required')) {
+        Authorization level is required.
+        } @else if (roleForm.controls.level.hasError('min')) {
+        Authorization level must be at least 1.
+        } @else if (roleForm.controls.level.hasError('max')) {
+        Authorization level cannot exceed {{ data.maxLevel }}.
+        } @else if (roleForm.controls.level.hasError('pattern')) {
+        Authorization level must be a whole number.
+        }
+      </p>
+      }
       <p class="mb-3 text-xs text-slate-500">
         Allowed level: 1–{{ data.maxLevel }}
       </p>

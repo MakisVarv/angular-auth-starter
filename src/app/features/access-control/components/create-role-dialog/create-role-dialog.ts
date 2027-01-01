@@ -28,11 +28,11 @@ export class CreateRoleDialog {
   readonly roleForm = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, whitespaceValidator],
+      validators: [Validators.required, Validators.maxLength(50), whitespaceValidator],
     }),
     description: new FormControl('', {
       nonNullable: true,
-      validators: [whitespaceValidator],
+      validators: [whitespaceValidator, Validators.maxLength(255)],
     }),
     level: new FormControl<number | null>(null, {
       validators: [
@@ -52,7 +52,6 @@ export class CreateRoleDialog {
     if (this.isSubmitting()) {
       return;
     }
-    this.isSubmitting.set(true);
     const { name, description, level } = this.roleForm.getRawValue();
     if (level === null) {
       return;
@@ -62,6 +61,7 @@ export class CreateRoleDialog {
       description: description.trim() || null,
       level,
     };
+    this.isSubmitting.set(true);
     this.roleService
       .createRole(payload)
       .pipe(
