@@ -17,7 +17,7 @@ export interface Permission {
 export interface Role {
   id: string;
   name: string;
-  description: string;
+  description: string | null;
   level: number;
   permissions: Permission[];
 }

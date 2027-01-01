@@ -16,7 +16,11 @@ export class RolesService {
     return this.http.get<Role>(`${this.roleUrl}/${roleId}`);
   }
 
-  createRole(payload: { name: string; description: string; level: number }): Observable<Role> {
+  createRole(payload: {
+    name: string;
+    description: string | null;
+    level: number;
+  }): Observable<Role> {
     return this.http.post<Role>(`${this.roleUrl}`, payload);
   }
 
