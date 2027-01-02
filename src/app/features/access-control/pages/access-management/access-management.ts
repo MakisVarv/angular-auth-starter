@@ -10,7 +10,11 @@ import {
   CreateRoleDialogData,
 } from '../../components/create-role-dialog/create-role-dialog';
 import { Dialog } from '@angular/cdk/dialog';
-import { hasPermission, MAX_ROLE_LEVEL } from '../../authorization';
+import { canManageRole, hasPermission, MAX_ROLE_LEVEL } from '../../authorization';
+import {
+  EditRoleDialog,
+  EditRoleDialogData,
+} from '../../components/edit-role-dialog/edit-role-dialog';
 
 @Component({
   imports: [],
@@ -36,6 +40,12 @@ export class AccessManagement implements OnInit {
     const user = this.currentUser();
     if (user == null) return false;
     return hasPermission(user, 'role.create');
+  });
+  readonly canEditRole = computed(() => {
+    const user = this.currentUser();
+    const role = this.selectedRole();
+    if (user === null || role === null) return false;
+    return hasPermission(user, 'role.update') && canManageRole(user, role);
   });
   private readonly dialog = inject(Dialog);
   ngOnInit(): void {
@@ -73,6 +83,27 @@ export class AccessManagement implements OnInit {
       data: {
         maxLevel: user.role.level === MAX_ROLE_LEVEL ? user.role.level : user.role.level - 1,
       } satisfies CreateRoleDialogData,
+    });
+    dialogRef.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((role) => {
+      if (role) {
+        this.loadRoles();
+      }
+    });
+  }
+  openEditRoleDialog() {
+    const user = this.currentUser();
+    const role = this.selectedRole();
+    if (user == null || role === null) return;
+    const dialogRef = this.dialog.open<Role>(EditRoleDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90dvh',
+      autoFocus: 'dialog',
+      disableClose: true,
+      data: {
+        role: role,
+        maxLevel: user.role.level === MAX_ROLE_LEVEL ? user.role.level : user.role.level - 1,
+      } satisfies EditRoleDialogData,
     });
     dialogRef.closed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((role) => {
       if (role) {
