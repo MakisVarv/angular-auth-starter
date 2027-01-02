@@ -28,7 +28,7 @@ export class RolesService {
     roleId: string,
     payload: {
       name?: string;
-      description?: string;
+      description?: string | null;
       level?: number;
     },
   ): Observable<Role> {
