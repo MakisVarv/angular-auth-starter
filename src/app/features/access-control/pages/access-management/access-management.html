@@ -32,7 +32,7 @@
               Select a role to manage its permissions.
             </p>
             @if(canCreateRole()){
-            <button type='button' (click)='openCreateRoleDialog()'
+            <button type='button' (click)='openCreateRoleDialog()' [disabled]="isDeleting()"
               class="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-300">
               Create
             </button>
@@ -43,7 +43,8 @@
           @for(role of roles();track role.id){
           <div class='flex w-full items-center justify-between rounded-xl border px-4 py-3 transition'
             [class]="selectedRoleId()===role.id ?  'border-blue-500 bg-blue-50' : 'border-slate-200 bg-white hover:bg-slate-50'">
-            <button type="button" class="min-w-0 flex-1 text-left" (click)=' selectedRoleId.set(role.id)'>
+            <button type="button" class="min-w-0 flex-1 text-left" [disabled]="isDeleting()"
+              (click)=' selectRole(role.id)'>
               <p class="font-medium text-slate-900">{{role.name}}</p>
               <p class="mt-1 truncate text-sm text-slate-500">
                 {{role.description ?? ''}}
@@ -77,13 +78,25 @@
             Level {{ role.level }}
           </span>
           @if(canEditRole()){
-          <button type='button' (click)='openEditRoleDialog()'
+          <button type='button' (click)='openEditRoleDialog()' [disabled]='isDeleting()'
             class="inline-flex  rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
             Edit
           </button>
           }
+          @if(canDeleteRole()){
+          <button type='button' (click)='deleteRoleRequest()' [disabled]='isDeleting()'
+            class="inline-flex  rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+            {{isDeleting()? "Deleting...":"Delete"}}
+          </button>
+          }
         </div>
       </div>
+      @if (deleteError()) {
+      <div role="alert" class="mx-5 mt-4 rounded-lg border border-red-200
+                 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {{ deleteError() }}
+      </div>
+      }
 
       <!-- Assigned permissions -->
       <div class="p-5">

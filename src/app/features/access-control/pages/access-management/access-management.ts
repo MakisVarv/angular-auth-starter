@@ -1,7 +1,7 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
-import { finalize } from 'rxjs';
+import { catchError, EMPTY, filter, finalize, switchMap } from 'rxjs';
 import { Role } from '../../../../shared/models/types';
 import { RolesService } from '../../../../shared/services/roles';
 import { selectCurrentUser } from '../../../auth/store/auth.selectors';
@@ -10,11 +10,16 @@ import {
   CreateRoleDialogData,
 } from '../../components/create-role-dialog/create-role-dialog';
 import { Dialog } from '@angular/cdk/dialog';
-import { canManageRole, hasPermission, MAX_ROLE_LEVEL } from '../../authorization';
+import { canManageRole, hasPermission, isProtectedRole, MAX_ROLE_LEVEL } from '../../authorization';
 import {
   EditRoleDialog,
   EditRoleDialogData,
 } from '../../components/edit-role-dialog/edit-role-dialog';
+import { getApiErrorMessage } from '../../../../shared/api/api-error.utils';
+import {
+  ConfirmDialog,
+  ConfirmDialogData,
+} from '../../../../shared/components/dialogs/confirm-dialog/confirm-dialog';
 
 @Component({
   imports: [],
@@ -47,11 +52,26 @@ export class AccessManagement implements OnInit {
     if (user === null || role === null) return false;
     return hasPermission(user, 'role.update') && canManageRole(user, role);
   });
+  readonly canDeleteRole = computed(() => {
+    const user = this.currentUser();
+    const role = this.selectedRole();
+    if (user === null || role === null) return false;
+    return (
+      hasPermission(user, 'role.delete') && canManageRole(user, role) && !isProtectedRole(role)
+    );
+  });
+  readonly isDeleting = signal(false);
+  readonly deleteError = signal('');
   private readonly dialog = inject(Dialog);
   ngOnInit(): void {
     this.loadRoles();
   }
+  selectRole(roleId: string): void {
+    if (this.isDeleting()) return;
 
+    this.deleteError.set('');
+    this.selectedRoleId.set(roleId);
+  }
   loadRoles() {
     this.isLoading.set(true);
     this.error.set(null);
@@ -73,7 +93,7 @@ export class AccessManagement implements OnInit {
 
   openCreateRoleDialog() {
     const user = this.currentUser();
-    if (!user) return;
+    if (!user || this.isDeleting()) return;
     const dialogRef = this.dialog.open<Role>(CreateRoleDialog, {
       width: '640px',
       maxWidth: '95vw',
@@ -93,7 +113,7 @@ export class AccessManagement implements OnInit {
   openEditRoleDialog() {
     const user = this.currentUser();
     const role = this.selectedRole();
-    if (user == null || role === null) return;
+    if (!user || !role || !this.canEditRole() || this.isDeleting()) return;
     const dialogRef = this.dialog.open<Role>(EditRoleDialog, {
       width: '640px',
       maxWidth: '95vw',
@@ -110,5 +130,44 @@ export class AccessManagement implements OnInit {
         this.loadRoles();
       }
     });
+  }
+  deleteRoleRequest() {
+    const user = this.currentUser();
+    const role = this.selectedRole();
+    if (!user || !role || !this.canDeleteRole() || this.isDeleting()) {
+      return;
+    }
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90dvh',
+      disableClose: true,
+      data: {
+        title: 'Delete Role',
+        message: `Delete Role ${role.name} ? This action cannot be undone.`,
+        cancelLabel: 'Cancel',
+        confirmLabel: 'Confirm',
+      } satisfies ConfirmDialogData,
+    });
+    dialogRef.closed
+      .pipe(
+        filter((confirmation) => confirmation === true),
+        switchMap(() => {
+          this.isDeleting.set(true);
+          this.deleteError.set('');
+          return this.roleService.deleteRole(role.id).pipe(
+            catchError((error: unknown) => {
+              this.deleteError.set(getApiErrorMessage(error));
+              return EMPTY;
+            }),
+            finalize(() => this.isDeleting.set(false)),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.selectedRoleId.set(null);
+        this.loadRoles();
+      });
   }
 }
