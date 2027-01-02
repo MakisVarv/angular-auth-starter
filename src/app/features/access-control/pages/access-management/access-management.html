@@ -98,28 +98,71 @@
       </div>
       }
 
-      <!-- Assigned permissions -->
-      <div class="p-5">
-        <h3 class="mb-4 font-semibold text-slate-900">
-          Assigned Permissions ({{ role.permissions.length }})
-        </h3>
+      <div class="p-5 grid gap-6 lg:grid-cols-2">
+        <!-- Assigned permissions -->
+        <div>
+          <h3 class="mb-4 font-semibold text-slate-900">
+            Assigned Permissions ({{ role.permissions.length }})
+          </h3>
 
-        <div class="space-y-2">
-          @for (permission of role.permissions; track permission.id) {
-          <div class="rounded-xl border border-slate-200 p-3">
-            <p class="text-sm font-medium text-slate-900">
-              {{ permission.name }}
+          <div class="space-y-2">
+            @for (permission of role.permissions; track permission.id) {
+            <div class="rounded-xl border border-slate-200 p-3">
+              <p class="text-sm font-medium text-slate-900">
+                {{ permission.name }}
+              </p>
+              <p class="mt-1 text-xs text-slate-500">
+                {{ permission.description }}
+              </p>
+            </div>
+            } @empty {
+            <p class="text-sm text-slate-500">
+              No assigned permissions.
             </p>
-            <p class="mt-1 text-xs text-slate-500">
-              {{ permission.description }}
-            </p>
+            }
           </div>
-          } @empty {
+        </div>
+        <!-- Available permissions -->
+        <div>
+          <h3 class="mb-4 font-semibold text-slate-900">
+            Available Permissions
+            @if (canReadPermissions() && !permissionLoading() && !permissionsError()) {
+            ({{ availablePermissions().length }})
+            }
+          </h3>
+
+          @if (!canReadPermissions()) {
           <p class="text-sm text-slate-500">
-            No assigned permissions.
+            You do not have permission to view the permission catalogue.
           </p>
+          } @else if (permissionLoading()) {
+          <p role="status" class="text-sm text-slate-500">
+            Loading permissions...
+          </p>
+          } @else if (permissionsError()) {
+          <p role="alert" class="text-sm text-red-600">
+            {{ permissionsError() }}
+          </p>
+          } @else {
+          <div class="space-y-2">
+            @for (permission of availablePermissions(); track permission.id) {
+            <div class="rounded-xl border border-slate-200 p-3">
+              <p class="text-sm font-medium text-slate-900">
+                {{ permission.name }}
+              </p>
+              <p class="mt-1 text-xs text-slate-500">
+                {{ permission.description }}
+              </p>
+            </div>
+            } @empty {
+            <p class="text-sm text-slate-500">
+              No available permissions.
+            </p>
+            }
+          </div>
           }
         </div>
+
       </div>
     </section>
     } @else {

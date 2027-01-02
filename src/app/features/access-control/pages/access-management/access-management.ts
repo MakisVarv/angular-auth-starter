@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { catchError, EMPTY, filter, finalize, switchMap } from 'rxjs';
-import { Role } from '../../../../shared/models/types';
+import { Permission, Role } from '../../../../shared/models/types';
 import { RolesService } from '../../../../shared/services/roles';
 import { selectCurrentUser } from '../../../auth/store/auth.selectors';
 import {
@@ -20,6 +20,7 @@ import {
   ConfirmDialog,
   ConfirmDialogData,
 } from '../../../../shared/components/dialogs/confirm-dialog/confirm-dialog';
+import { PermissionsService } from '../../services/permissions';
 
 @Component({
   imports: [],
@@ -31,15 +32,37 @@ export class AccessManagement implements OnInit {
   private readonly store = inject(Store);
   readonly currentUser = this.store.selectSignal(selectCurrentUser);
   private readonly roleService = inject(RolesService);
+  private readonly permissionService = inject(PermissionsService);
   readonly isLoading = signal(false);
   readonly roles = signal<Role[]>([]);
   readonly error = signal<string | null>(null);
+  readonly permissionLoading = signal(false);
+  readonly permissions = signal<Permission[]>([]);
+  readonly permissionsError = signal<string | null>(null);
   private readonly destroyRef = inject(DestroyRef);
   readonly selectedRoleId = signal<string | null>(null);
   readonly selectedRole = computed<Role | null>(() => {
     if (this.selectedRoleId() == null) return null;
     const role = this.roles().find((r) => r.id === this.selectedRoleId());
     return role ?? null;
+  });
+  readonly availablePermissions = computed(() => {
+    const role = this.selectedRole();
+    if (role === null || !this.canReadPermissions()) return [];
+    return this.permissions().filter(
+      (p) => !role.permissions.some((permission) => permission.id === p.id),
+    );
+  });
+  readonly canReadPermissions = computed(() => {
+    const user = this.currentUser();
+    if (user == null) return false;
+    return hasPermission(user, 'permission.read');
+  });
+  readonly canManagePermissions = computed(() => {
+    const user = this.currentUser();
+    const role = this.selectedRole();
+    if (user == null || role == null) return false;
+    return hasPermission(user, 'role.assign_permission') && canManageRole(user, role);
   });
   readonly canCreateRole = computed(() => {
     const user = this.currentUser();
@@ -65,12 +88,33 @@ export class AccessManagement implements OnInit {
   private readonly dialog = inject(Dialog);
   ngOnInit(): void {
     this.loadRoles();
+    if (this.canReadPermissions()) {
+      this.loadPermissions();
+    }
   }
   selectRole(roleId: string): void {
     if (this.isDeleting()) return;
 
     this.deleteError.set('');
     this.selectedRoleId.set(roleId);
+  }
+  loadPermissions() {
+    this.permissionLoading.set(true);
+    this.permissionsError.set(null);
+    this.permissionService
+      .getPermissions()
+      .pipe(
+        finalize(() => {
+          this.permissionLoading.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (response) => {
+          this.permissions.set(response);
+        },
+        error: () => this.permissionsError.set('Could not fetch permissions'),
+      });
   }
   loadRoles() {
     this.isLoading.set(true);
