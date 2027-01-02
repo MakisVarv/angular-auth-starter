@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { Permission } from '../../../shared/models/types';
 
 @Service()
-export class Permissions {
+export class PermissionsService {
   private readonly http = inject(HttpClient);
   private readonly permissionUrl = `${environment.apiUrl}/permissions`;
   getPermissions(): Observable<Permission[]> {
